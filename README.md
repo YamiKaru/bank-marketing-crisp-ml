@@ -4,7 +4,7 @@ Modelo de Machine Learning desarrollado con la metodología **CRISP-ML(Q)** y pu
 sitio web, para el proyecto final de **Tecnologías Emergentes I** (Unidad 4: Fundamentos de
 Machine Learning).
 
-**Sitio publicado:** _(pendiente de publicar)_
+**Sitio publicado:** <https://yamikaru.github.io/bank-marketing-crisp-ml/>
 
 ---
 

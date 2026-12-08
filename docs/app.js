@@ -11,7 +11,7 @@ import { construirVector, predecirProb, recomendar, parsearFilaCsv } from "./mod
 /* -------------------------------------------------------------------------
    EQUIPO — editar aquí los nombres de los integrantes
    ---------------------------------------------------------------------- */
-const EQUIPO = [];
+const EQUIPO = ["Joseph Nicolas Luna Hidalgo"];
 
 /* ----------------------------------------------------------- utilidades -- */
 const $  = (s, r = document) => r.querySelector(s);
