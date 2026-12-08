@@ -409,6 +409,51 @@ for objetivo, etiqueta in [("alta", "Prioridad alta"), ("media", "Prioridad medi
     print(f"  caso {etiqueta:16s} p={p_te[j]*100:5.1f} %  resultado real={casos[-1]['real']:3s}  "
           f"(fila {casos[-1]['fila_csv']} del CSV)")
 
+# Indice de particiones: permite que el sitio diga, para una fila pegada en el
+# formulario, si el modelo la uso para entrenar o si estaba reservada. Se guarda
+# una huella FNV-1a de 32 bits de las 16 columnas de entrada, no los datos.
+def huella_fila(campos):
+    texto = "|".join(c.strip().strip(chr(34)).strip().lower() for c in campos[:16])
+    h = 0x811C9DC5
+    for b in texto.encode("utf-8"):
+        h ^= b
+        h = (h * 0x01000193) & 0xFFFFFFFF
+    return h
+
+lineas = CSV.read_text(encoding="utf-8").splitlines()[1:]
+assert len(lineas) == n_filas, "el archivo no tiene las filas esperadas"
+huellas = [huella_fila(l.split(";")) for l in lineas]
+vistas, repetidas = set(), set()
+for h in huellas:
+    (repetidas if h in vistas else vistas).add(h)
+print(f"huellas de fila: {len(vistas)} distintas de {n_filas}, {len(repetidas)} repetidas")
+
+indice = {
+    "algoritmo": "FNV-1a de 32 bits sobre las 16 columnas de entrada, en minusculas y sin comillas",
+    "entrenamiento": sorted({huellas[i] for i in i_tr}),
+    "validacion": sorted({huellas[i] for i in i_va}),
+    "prueba": sorted({huellas[i] for i in i_te}),
+    "ambiguas": sorted(repetidas),
+}
+(DOCS / "filas.json").write_text(json.dumps(indice, separators=(",", ":")), encoding="utf-8")
+print(f"indice de particiones: docs/filas.json "
+      f"({(DOCS/'filas.json').stat().st_size/1024:.0f} KB)")
+
+# Muestra de lineas crudas del archivo con su probabilidad, para que
+# ml/verify.mjs compruebe tambien el analisis de una fila pegada en el formulario.
+rng = np.random.default_rng(SEMILLA)
+muestra = [int(v) for v in rng.choice(n_filas, size=300, replace=False)]
+p_muestra = modelo.predict_proba(X[muestra])[:, 1]
+parts = {}
+for k in i_tr: parts[int(k)] = "entrenamiento"
+for k in i_va: parts[int(k)] = "validacion"
+for k in i_te: parts[int(k)] = "prueba"
+(ML / "prueba_lineas.json").write_text(json.dumps([
+    {"linea": lineas[idx], "p": float(pr), "fila_csv": idx + 2, "particion": parts[idx]}
+    for idx, pr in zip(muestra, p_muestra)
+], ensure_ascii=False), encoding="utf-8")
+print(f"muestra de lineas crudas: ml/prueba_lineas.json ({len(muestra)} filas)")
+
 np.savetxt(ML / "prueba_X.csv", X_te, delimiter=",", fmt="%.10g")
 np.savetxt(ML / "prueba_p.csv", p_te, delimiter=",", fmt="%.17g")
 print(f"referencia para verificar JavaScript: ml/prueba_X.csv y ml/prueba_p.csv "

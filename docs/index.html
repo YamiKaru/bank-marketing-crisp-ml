@@ -560,6 +560,31 @@
 
     <div class="experimento" id="experimento" hidden>
 
+      <div class="pegar">
+        <p class="casos-titulo">Probar con cualquier fila del archivo</p>
+        <p class="casos-ayuda">
+          Abra <a href="datos/bank-full.csv" download>bank-full.csv</a>, copie una fila entera y
+          péguela aquí: el formulario se rellena solo, sin traducir nada a mano. El sitio indicará
+          además si esa fila se usó para entrenar el modelo y, si incluye la última columna,
+          comparará la estimación con lo que ocurrió en realidad.
+        </p>
+        <div class="pegar-caja">
+          <label class="pegar-etiqueta" for="pegar-entrada">Fila del archivo</label>
+          <textarea id="pegar-entrada" rows="2" spellcheck="false" autocomplete="off"
+            placeholder='30;"unemployed";"married";"primary";"no";1787;"no";"no";"cellular";19;"oct";79;1;-1;0;"unknown";"no"'></textarea>
+          <button type="button" class="boton boton-primario" id="pegar-boton">Leer la fila</button>
+        </div>
+        <p class="pegar-estado" id="pegar-estado" hidden></p>
+        <p class="nota">
+          Cada fila tiene 17 columnas. La número 12 (<code>duration</code>) se lee pero
+          <strong>no entra al modelo</strong>: quedó excluida por fuga de información, porque la
+          duración de la llamada solo se conoce cuando la llamada ya terminó. La número 17
+          (<code>y</code>) es el resultado real y tampoco entra; el sitio solo la usa para comparar.
+          Por eso el formulario tiene 15 campos y no 17. Se aceptan filas separadas por punto y
+          coma, por tabuladores (al copiar desde Excel) o por comas.
+        </p>
+      </div>
+
       <div class="casos">
         <p class="casos-titulo">Casos de prueba precargados</p>
         <p class="casos-ayuda">

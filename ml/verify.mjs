@@ -4,7 +4,7 @@
    y que la codificacion del formulario reproduce los casos precargados.
    Uso:  node ml/verify.mjs                                                  */
 import { readFileSync, writeFileSync } from "node:fs";
-import { predecirProb, construirVector, nombresEsperados } from "../docs/modelo.js";
+import { predecirProb, construirVector, nombresEsperados, parsearFilaCsv } from "../docs/modelo.js";
 
 const RAIZ = new URL("../", import.meta.url);
 const leer = (r) => readFileSync(new URL(r, RAIZ), "utf8");
@@ -56,8 +56,37 @@ for (const c of informe.fase5.casos) {
 const bandas = new Set(informe.fase5.casos.map((c) => c.banda));
 console.log(`bandas distintas en los casos precargados: ${bandas.size} de 3`);
 
+// --- 5. filas crudas del CSV pegadas en el formulario -----------------------
+// Comprueba la cadena completa: leer la linea tal cual aparece en bank-full.csv,
+// codificarla y predecir, contra la probabilidad que calculo scikit-learn.
+console.log("-".repeat(70));
+const crudas = JSON.parse(leer("ml/prueba_lineas.json"));
+const indice = JSON.parse(leer("docs/filas.json"));
+const particiones = {
+  entrenamiento: new Set(indice.entrenamiento),
+  validacion: new Set(indice.validacion),
+  prueba: new Set(indice.prueba),
+};
+let maxDifCrudas = 0, fallosParticion = 0, fallosReal = 0;
+for (const c of crudas) {
+  const f = parsearFilaCsv(modelo, c.linea);
+  maxDifCrudas = Math.max(maxDifCrudas, Math.abs(predecirProb(modelo, construirVector(modelo, f.valores)) - c.p));
+  if (!particiones[c.particion].has(f.huella)) fallosParticion++;
+  const esperado = c.linea.trim().endsWith('"yes"') ? "si" : "no";
+  if (f.real !== esperado) fallosReal++;
+}
+console.log(`filas crudas leidas del CSV: ${crudas.length}`);
+console.log(`  diferencia maxima de probabilidad: ${maxDifCrudas.toExponential(3)}`);
+console.log(`  particion identificada mal: ${fallosParticion}`);
+console.log(`  resultado real leido mal:   ${fallosReal}`);
+console.log(`  huellas en el indice: ${indice.entrenamiento.length} entrenamiento, ` +
+            `${indice.validacion.length} validacion, ${indice.prueba.length} prueba, ` +
+            `${indice.ambiguas.length} ambiguas`);
+
 const TOL = 1e-9;
-const ok = maxDif < TOL && maxDifCasos < TOL && bandas.size === 3;
+const ok = maxDif < TOL && maxDifCasos < TOL && bandas.size === 3 &&
+           maxDifCrudas < TOL && fallosParticion === 0 && fallosReal === 0 &&
+           indice.ambiguas.length === 0;
 console.log("=".repeat(70));
 console.log(ok ? `RESULTADO: equivalencia verificada (diferencia maxima < ${TOL})`
                : "RESULTADO: FALLO");
@@ -67,6 +96,9 @@ writeFileSync(new URL("docs/verificacion.json", RAIZ), JSON.stringify({
   filas_comparadas: filas.length,
   diferencia_maxima: maxDif,
   diferencia_maxima_casos: maxDifCasos,
+  filas_crudas_comparadas: crudas.length,
+  diferencia_maxima_crudas: maxDifCrudas,
+  particiones_identificadas_mal: fallosParticion,
   tolerancia: TOL,
   ms_por_prediccion: Number((ms / filas.length).toFixed(4)),
   bandas_distintas: bandas.size,

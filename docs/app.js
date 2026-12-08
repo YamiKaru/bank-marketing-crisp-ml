@@ -6,7 +6,7 @@
    La predicción la calcula modelo.js, el mismo archivo que verifica ml/verify.mjs.
    ====================================================================== */
 
-import { construirVector, predecirProb, recomendar } from "./modelo.js";
+import { construirVector, predecirProb, recomendar, parsearFilaCsv } from "./modelo.js";
 
 /* -------------------------------------------------------------------------
    EQUIPO — editar aquí los nombres de los integrantes
@@ -553,13 +553,109 @@ function pintarControlFase5() {
     `de la tolerancia de ${v.tolerancia.toExponential(0)}. También se verificó que los ` +
     `<strong>${v.bandas_distintas} casos precargados</strong> producen recomendaciones distintas y que, ` +
     `partiendo de los valores del formulario, se reproduce la probabilidad calculada en el ` +
-    `entrenamiento. Cada predicción tarda ${num(v.ms_por_prediccion, 3)}${NBSP}ms en el navegador.`;
+    `entrenamiento. ` +
+    (v.filas_crudas_comparadas
+      ? `Se comprobó además la cadena completa de la caja de pegado: ` +
+        `<strong>${num(v.filas_crudas_comparadas)} filas tomadas tal cual del CSV</strong> se leyeron, ` +
+        `se codificaron y se predijeron con una diferencia máxima de ` +
+        `${v.diferencia_maxima_crudas.toExponential(1).replace(".", ",")}; ` +
+        (v.particiones_identificadas_mal === 0
+          ? `en todas se identificó correctamente si el modelo las había usado para entrenar. `
+          : `en ${num(v.particiones_identificadas_mal)} no se identificó bien la partición. `)
+      : "") +
+    `Cada predicción tarda ${num(v.ms_por_prediccion, 3)}${NBSP}ms en el navegador.`;
 }
 
 /* ====================================================================== */
 /*  FORMULARIO Y PREDICCIÓN                                               */
 /* ====================================================================== */
 let CASO_ACTIVO = null;
+
+/* --- indice de particiones: se descarga solo al pegar la primera fila --- */
+let INDICE = null, INDICE_EN_CURSO = null;
+function cargarIndice() {
+  if (INDICE) return Promise.resolve(INDICE);
+  if (!INDICE_EN_CURSO) {
+    INDICE_EN_CURSO = fetch("filas.json", { cache: "force-cache" })
+      .then((r) => { if (!r.ok) throw new Error("filas.json"); return r.json(); })
+      .then((j) => (INDICE = {
+        prueba: new Set(j.prueba),
+        validacion: new Set(j.validacion),
+        entrenamiento: new Set(j.entrenamiento),
+      }));
+  }
+  return INDICE_EN_CURSO;
+}
+
+const MENSAJE_PARTICION = {
+  prueba: { clase: "ok", texto:
+    "Esta fila estaba en el <strong>conjunto de prueba</strong>: el modelo no la vio nunca, ni al " +
+    "entrenar ni al elegir sus parámetros. Es el caso más honesto para juzgarlo." },
+  validacion: { clase: "aviso", texto:
+    "Esta fila estaba en el <strong>conjunto de validación</strong>: no se usó para entrenar, " +
+    "pero sí para elegir la configuración del bosque y el umbral de decisión." },
+  entrenamiento: { clase: "aviso", texto:
+    "Esta fila estaba en el <strong>conjunto de entrenamiento</strong>: el modelo aprendió con " +
+    "ella, así que acertar aquí es más fácil y no demuestra nada sobre clientes nuevos. Son el " +
+    "70&nbsp;% del archivo, de modo que al elegir al azar lo más probable es que toque una de estas." },
+  desconocida: { clase: "aviso", texto:
+    "Esta combinación de valores <strong>no aparece en bank-full.csv</strong>: es un caso " +
+    "inventado o modificado. El modelo responde igual, pero no hay resultado real con el que " +
+    "compararlo." },
+};
+
+async function leerFilaPegada() {
+  const caja = $("#pegar-entrada"), estado = $("#pegar-estado");
+  estado.hidden = false;
+  estado.className = "pegar-estado";
+
+  let f;
+  try {
+    f = parsearFilaCsv(MODELO, caja.value);
+  } catch (e) {
+    estado.className = "pegar-estado error";
+    estado.textContent = e.message;
+    caja.focus();
+    return;
+  }
+
+  estado.textContent = "Buscando la fila en el archivo…";
+  let particion = null;
+  try {
+    const idx = await cargarIndice();
+    particion = "desconocida";
+    for (const k of ["prueba", "validacion", "entrenamiento"]) {
+      if (idx[k].has(f.huella)) { particion = k; break; }
+    }
+  } catch {
+    particion = null;  // sin indice, el resto sigue funcionando
+  }
+
+  aplicarValores(f.valores);
+  $$(".caso-boton").forEach((b) => b.classList.remove("activo"));
+  CASO_ACTIVO = {
+    origen: "pegado", etiqueta: "Fila del archivo", valores: f.valores,
+    real: f.real, particion, duration: f.duration,
+  };
+
+  const m = particion ? MENSAJE_PARTICION[particion] : null;
+  estado.className = "pegar-estado " + (m ? m.clase : "ok");
+  estado.innerHTML =
+    `<strong>Fila leída.</strong> Los ${Object.keys(f.valores).length} campos del formulario se ` +
+    `rellenaron con sus valores. ` + (m ? m.texto + " " : "") +
+    `La columna <code>duration</code> valía ${num(f.duration)}${NBSP}segundos y se ignoró. ` +
+    (f.real
+      ? `El resultado real de la fila (<strong>${f.real === "si" ? "sí contrató" : "no contrató"}</strong>) se compara más abajo.`
+      : `La fila no traía la última columna, así que no hay resultado real con el que comparar.`);
+
+  calcular();
+  $("#resultado").scrollIntoView({ block: "nearest", behavior: "smooth" });
+}
+
+function limpiarEstadoPegado() {
+  const e = $("#pegar-estado");
+  if (e) e.hidden = true;
+}
 
 function prepararFormulario() {
   const f = $("#formulario");
@@ -590,7 +686,14 @@ function prepararFormulario() {
     aplicarValores(VALORES_MEDIOS);
     $("#resultado").hidden = true;
     $("#error-formulario").hidden = true;
+    $("#pegar-entrada").value = "";
+    limpiarEstadoPegado();
     $$(".invalido", f).forEach((e) => e.classList.remove("invalido"));
+  });
+
+  $("#pegar-boton").addEventListener("click", leerFilaPegada);
+  $("#pegar-entrada").addEventListener("keydown", (ev) => {
+    if (ev.key === "Enter" && !ev.shiftKey) { ev.preventDefault(); leerFilaPegada(); }
   });
   // editar cualquier campo convierte el caso precargado en un escenario hipotético
   f.addEventListener("input", () => {
@@ -602,6 +705,7 @@ function prepararFormulario() {
       CASO_ACTIVO = null;
       $$(".caso-boton").forEach((b) => b.classList.remove("activo"));
       $("#resultado-real").hidden = true;
+      limpiarEstadoPegado();
     }
   });
 }
@@ -637,7 +741,9 @@ function pintarCasos() {
     const caso = casos[Number(b.dataset.caso)];
     $$(".caso-boton", cont).forEach((x) => x.classList.toggle("activo", x === b));
     aplicarValores(caso.valores);
-    CASO_ACTIVO = caso;
+    $("#pegar-entrada").value = "";
+    limpiarEstadoPegado();
+    CASO_ACTIVO = { ...caso, origen: "precargado" };
     calcular();
     $("#resultado").scrollIntoView({ block: "nearest", behavior: "smooth" });
   });
@@ -714,7 +820,7 @@ function mostrarResultado(p, valores) {
   $("#r-razones").innerHTML = razones(valores, p).map((t) => `<li>${t}</li>`).join("");
 
   const real = $("#resultado-real");
-  if (!CASO_ACTIVO) { real.hidden = true; return; }
+  if (!CASO_ACTIVO || !CASO_ACTIVO.real) { real.hidden = true; return; }
   real.hidden = false;
   const contrato = CASO_ACTIVO.real === "si";
   const llamaria = r.banda === "alta";
@@ -754,9 +860,21 @@ function mostrarResultado(p, valores) {
            `error que cuenta la casilla de ${num(INFORME.fase4.matriz_confusion.fp)} casos en la ` +
            `matriz de confusión.`;
   }
-  const f = CASO_ACTIVO.fecha ? ` Registro de la fila ${num(CASO_ACTIVO.fila_csv)} del archivo, ` +
-            `correspondiente al ${fechaLarga(CASO_ACTIVO.fecha)}.` : "";
-  $("#r-real-nota").innerHTML = nota + f +
+  let origen = "";
+  if (CASO_ACTIVO.origen === "pegado") {
+    const part = CASO_ACTIVO.particion;
+    origen = ` Fila tomada directamente de bank-full.csv`;
+    origen += (part && part !== "desconocida")
+      ? `, del conjunto de ${part === "validacion" ? "validación" : part}.`
+      : `.`;
+    if (part === "entrenamiento") {
+      origen += ` Conviene recordarlo al valorar el acierto: el modelo aprendió con esta fila.`;
+    }
+  } else if (CASO_ACTIVO.fecha) {
+    origen = ` Registro de la fila ${num(CASO_ACTIVO.fila_csv)} del archivo, ` +
+             `correspondiente al ${fechaLarga(CASO_ACTIVO.fecha)}.`;
+  }
+  $("#r-real-nota").innerHTML = nota + origen +
     ` Si modifica cualquier valor del formulario, esta comparación desaparece: pasaría a ser un ` +
     `escenario hipotético sin un resultado real asociado.`;
 
@@ -799,8 +917,9 @@ function razones(v, p) {
     r.push(`Nunca fue contactado antes (<code>pdays = −1</code>), el caso de ` +
            `${pct(36954 / INFORME.fase1.datos.filas * 100, 0)} de los registros del archivo.`);
   } else {
-    r.push(`Último contacto hace <strong>${num(pd)} días</strong>, con ${num(pv)} ` +
-           `${pv === 1 ? "contacto" : "contactos"} previos acumulados.`);
+    const dias = pd === 1 ? "1 día" : `${num(pd)} días`;
+    const prev = pv === 1 ? "1 contacto previo" : `${num(pv)} contactos previos`;
+    r.push(`Último contacto hace <strong>${dias}</strong>. Acumula ${prev} a esta campaña.`);
   }
 
   const camp = Number(v.campaign);

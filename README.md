@@ -76,6 +76,7 @@ docs/                     el sitio publicado (GitHub Pages sirve esta carpeta)
   model.json              el bosque entrenado exportado (1,58 MB)
   report.json             todas las métricas, generado por train.py
   verificacion.json       resultado de la comprobación Python ↔ JavaScript
+  filas.json              huella de cada fila y su partición (se descarga solo al pegar una fila)
   datos/                  el dataset original, descargable desde el sitio
 ml/
   train.py                fases 1 a 4 de CRISP-ML(Q), de principio a fin
@@ -83,12 +84,31 @@ ml/
   model.joblib            el bosque entrenado, para recuperarlo desde Python
   prueba_X.csv            matriz de prueba, referencia para la verificación
   prueba_p.csv            probabilidades de Python, referencia para la verificación
+  prueba_lineas.json      300 filas crudas del CSV con su probabilidad, para probar el pegado
   exploracion/            scripts usados para explorar los datos y comparar configuraciones
 requirements.txt
 ```
 
 Ninguna cifra del sitio está escrita a mano: `app.js` las lee de `report.json`, que genera
 `train.py`. Si el modelo cambia, el sitio cambia con él.
+
+## Probar el modelo con cualquier fila del archivo
+
+La sección «Probar el modelo» del sitio tiene una caja donde se pega una fila entera de
+`bank-full.csv` y el formulario se rellena solo, sin traducir valores a mano. Acepta filas
+separadas por punto y coma, por tabuladores (al copiar desde Excel) o por comas, con o sin la
+última columna.
+
+Además de la predicción, el sitio dice:
+
+- **Si el modelo usó esa fila para entrenar.** Identifica cada fila por una huella FNV-1a de 32
+  bits de sus 16 columnas de entrada (45.211 huellas, ninguna repetida) y la busca en el índice
+  de particiones. Acertar en una fila de entrenamiento es más fácil y no demuestra nada; el sitio
+  lo advierte en lugar de ocultarlo.
+- **Qué ocurrió en realidad**, si la fila trae la columna `y`, con el error de la estimación.
+
+Las columnas `duration` (excluida por fuga de información) e `y` (el resultado) se leen pero no
+entran al modelo: por eso el formulario tiene 15 campos y el archivo 17 columnas.
 
 ## Reproducir el proyecto
 
@@ -124,7 +144,7 @@ Cada fase tiene su sección en el sitio y su control de calidad.
 | 2. Preparación de los datos | Preparación | Sin faltantes, sin filas compartidas entre particiones, `y` y `duration` fuera de las entradas |
 | 3. Modelado | Modelo | `random_state = 42`, mismas particiones en las tres configuraciones, umbral fijado solo con validación |
 | 4. Evaluación | Evaluación | Evaluado con datos no usados para entrenar ni para elegir parámetros |
-| 5. Despliegue | Probar el modelo | Python y JavaScript coinciden con una diferencia máxima de 9,7 × 10⁻¹⁴ |
+| 5. Despliegue | Probar el modelo | Python y JavaScript coinciden con una diferencia máxima de 9,7 × 10⁻¹⁴, en las 6.782 filas de prueba y en 300 filas pegadas tal cual desde el CSV |
 | 6. Monitoreo y mantenimiento | Monitoreo | Indicador, umbral, duración de la alerta y acción, todos definidos |
 
 Las comprobaciones de las fases 1 a 4 están escritas como asertos dentro de `ml/train.py`: si

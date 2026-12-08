@@ -532,6 +532,36 @@ hr { border: 0; border-top: 1px solid var(--borde); margin: 1rem 0; }
 .cargando.error { background: rgba(169,60,44,.2); border-color: rgba(242,160,145,.4); color: #f3cec7; }
 .cargando.error .girador { display: none; }
 
+/* ------------------------------------------------- pegar una fila del CSV -- */
+.pegar {
+  margin-bottom: 26px; padding: 24px 26px;
+  background: rgba(232, 180, 74, .09); border: 1px solid rgba(232, 180, 74, .3);
+  border-radius: var(--radio);
+}
+.pegar-caja { display: flex; gap: 12px; align-items: stretch; flex-wrap: wrap; }
+.pegar-etiqueta {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}
+.pegar-caja textarea {
+  flex: 1 1 340px; min-width: 0; resize: vertical;
+  font-family: var(--mono); font-size: .845rem; line-height: 1.5; padding: 12px 14px;
+  background: rgba(8, 24, 42, .6); color: #fff;
+  border: 1px solid rgba(255, 255, 255, .24); border-radius: 9px;
+}
+.pegar-caja textarea::placeholder { color: #6d8299; }
+.pegar-caja textarea:focus { border-color: var(--oro-claro); background: rgba(8, 24, 42, .85); outline: none; }
+.pegar-caja .boton { flex: 0 0 auto; align-self: flex-start; }
+.pegar-estado {
+  margin: 16px 0 0; padding: 14px 16px; border-radius: var(--radio-sm);
+  font-size: .915rem; line-height: 1.55;
+  background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .18); color: #dce6f1;
+}
+.pegar-estado.ok { background: rgba(15, 112, 84, .22); border-color: rgba(70, 190, 150, .4); color: #d2eade; }
+.pegar-estado.aviso { background: rgba(181, 121, 15, .2); border-color: rgba(232, 180, 74, .42); color: #f3e2c2; }
+.pegar-estado.error { background: rgba(169, 60, 44, .24); border-color: rgba(242, 160, 145, .44); color: #f6d5ce; }
+.pegar-estado code { font-size: .83em; }
+
 .casos { margin-bottom: 26px; }
 .casos-titulo {
   font-size: .75rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
