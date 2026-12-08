@@ -281,6 +281,12 @@ pred = (p_te >= umbral).astype(int)
 mc = confusion_matrix(y_te, pred, labels=[0, 1])
 tn, fp, fn, tp = (int(v) for v in mc.ravel())
 
+# Error de la probabilidad: equivalente al error absoluto de un modelo de
+# regresion, pero medido sobre la probabilidad. Para un solo cliente no indica
+# acierto ni fallo; cobra sentido promediado sobre todas las filas de prueba.
+mae_prob = float(np.abs(y_te - p_te).mean())
+brier = float(((y_te - p_te) ** 2).mean())
+
 tasa_prueba = float(y_te.mean())
 cobertura_azar = PRESUPUESTO
 mejora = cob / cobertura_azar
@@ -296,6 +302,8 @@ print(f"Exactitud en el umbral       : {accuracy_score(y_te, pred):.4f}")
 print(f"Precision en el umbral       : {precision_score(y_te, pred, zero_division=0):.4f}")
 print(f"Sensibilidad en el umbral    : {recall_score(y_te, pred, zero_division=0):.4f}")
 print(f"F1 en el umbral              : {f1_score(y_te, pred, zero_division=0):.4f}")
+print(f"Error medio de la probabilidad: {mae_prob*100:.2f} puntos")
+print(f"Puntuacion de Brier          : {brier:.4f}")
 print(f"\nmatriz de confusion (umbral {umbral:.4f}):")
 print(f"                      predice NO   predice SI")
 print(f"  real NO contrata    {tn:10d}   {fp:10d}")
@@ -448,6 +456,8 @@ informe = {
         "precision": round(float(precision_score(y_te, pred, zero_division=0)), 4),
         "sensibilidad": round(float(recall_score(y_te, pred, zero_division=0)), 4),
         "f1": round(float(f1_score(y_te, pred, zero_division=0)), 4),
+        "mae_probabilidad": round(mae_prob * 100, 2),
+        "brier": round(brier, 4),
         "matriz_confusion": {"tn": tn, "fp": fp, "fn": fn, "tp": tp},
         "filas_prueba": int(len(y_te)), "aceptaciones_prueba": int(y_te.sum()),
         "llamadas_presupuesto": int(k_llamadas),

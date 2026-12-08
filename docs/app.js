@@ -43,6 +43,7 @@ function formatear(valor, fmt) {
     case "pct0":     return pct(valor * 100, 0);
     case "pct1frac": return pct(valor * 100, 1);
     case "veces":    return num(valor, 2) + NBSP + "×";
+    case "puntos":   return num(valor, 2) + NBSP + "pts";
     case "miles":    return num(valor, 0);
     case "dec4":     return num(valor, 4);
     case "dec3":     return num(valor, 3);
@@ -661,18 +662,23 @@ function mostrarResultado(p, valores) {
   const contrato = CASO_ACTIVO.real === "si";
   const llamaria = r.banda === "alta";
   const acierto = contrato === llamaria;
+  const errPuntos = Math.abs((contrato ? 1 : 0) - p) * 100;
   $("#comparacion").innerHTML = `
     <div class="comp-celda ${contrato ? "acierto" : ""}">
       <b>${contrato ? "Sí contrató" : "No contrató"}</b>
-      <span>Resultado real registrado</span>
+      <span>Resultado real registrado<br>equivale a ${contrato ? "100" : "0"}${NBSP}%</span>
     </div>
     <div class="comp-celda">
       <b>${pct(p * 100, 1)}</b>
       <span>Estimación del modelo</span>
     </div>
+    <div class="comp-celda">
+      <b>${num(errPuntos, 1)}</b>
+      <span>Error de la estimación<br>en puntos porcentuales</span>
+    </div>
     <div class="comp-celda ${acierto ? "acierto" : "fallo"}">
       <b>${llamaria ? "Llamar" : "No llamar"}</b>
-      <span>Decisión que habría tomado</span>
+      <span>Decisión que habría tomado<br>${acierto ? "fue un acierto" : "fue un fallo"}</span>
     </div>`;
 
   let nota;
@@ -696,6 +702,17 @@ function mostrarResultado(p, valores) {
   $("#r-real-nota").innerHTML = nota + f +
     ` Si modifica cualquier valor del formulario, esta comparación desaparece: pasaría a ser un ` +
     `escenario hipotético sin un resultado real asociado.`;
+
+  $("#r-error-nota").innerHTML =
+    `<strong>Sobre el error de la estimación:</strong> es la distancia entre el resultado real ` +
+    `—que equivale al ${contrato ? "100" : "0"}${NBSP}%— y el ${pct(p * 100, 1)} que estimó el ` +
+    `modelo. En un modelo de regresión esa resta sería el error en la unidad que se predice; aquí ` +
+    `la respuesta es sí o no, así que la diferencia se mide sobre la probabilidad. Para un solo ` +
+    `cliente no significa que el modelo se equivocara: decir ${pct(p * 100, 1)} describe cuántos ` +
+    `de cada 100 clientes con este perfil contratarían, no lo que hará este en concreto. ` +
+    `Cobra sentido promediada: sobre las ${num(INFORME.fase4.filas_prueba)} filas de prueba el ` +
+    `error medio es de <strong>${num(INFORME.fase4.mae_probabilidad, 2)} puntos</strong>. ` +
+    `Lo que sí es un acierto o un fallo para el equipo comercial es la decisión de la última casilla.`;
 }
 
 /** Explica el resultado a partir de los valores introducidos. */

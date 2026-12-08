@@ -470,7 +470,14 @@
       <div class="cifra"><strong data-val="fase4.sensibilidad" data-fmt="pct1frac">—</strong><span>Sensibilidad en el umbral</span></div>
       <div class="cifra"><strong data-val="fase4.precision" data-fmt="pct1frac">—</strong><span>Precisión en el umbral</span></div>
       <div class="cifra"><strong data-val="fase4.f1" data-fmt="dec3">—</strong><span>F1 en el umbral</span></div>
+      <div class="cifra"><strong data-val="fase4.mae_probabilidad" data-fmt="puntos">—</strong><span>Error medio de la probabilidad</span></div>
+      <div class="cifra"><strong data-val="fase4.brier" data-fmt="dec4">—</strong><span>Puntuación de Brier</span></div>
     </div>
+    <p class="nota">
+      Las dos últimas miden la <strong>calidad de la probabilidad</strong>, no la de la decisión: son
+      el equivalente al error absoluto de un modelo de regresión, aplicado aquí sobre la probabilidad
+      en lugar de sobre una cantidad. Cuanto más bajas, mejor calibrado está el modelo.
+    </p>
 
     <div class="rejilla-2">
       <article class="tarjeta tarjeta-destacada">
@@ -678,6 +685,7 @@
           <p class="r-rotulo">Comparación con lo que ocurrió en realidad</p>
           <div class="comparacion" id="comparacion"></div>
           <p class="r-detalle" id="r-real-nota">—</p>
+          <p class="r-detalle r-detalle-apunte" id="r-error-nota">—</p>
         </div>
       </div>
     </div>

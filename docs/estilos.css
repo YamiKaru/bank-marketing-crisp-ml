@@ -655,6 +655,10 @@ hr { border: 0; border-top: 1px solid var(--borde); margin: 1rem 0; }
   line-height: 1.1; font-variant-numeric: tabular-nums;
 }
 .comp-celda span { display: block; font-size: .78rem; color: var(--tinta-suave); margin-top: 5px; }
+.r-detalle-apunte {
+  margin-top: 14px; padding-top: 14px; border-top: 1px dashed #ecdcb6;
+  font-size: .885rem; color: var(--tinta-suave);
+}
 .comp-celda.acierto b { color: var(--alta); }
 .comp-celda.fallo b { color: #a93c2c; }
 

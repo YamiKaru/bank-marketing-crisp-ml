@@ -477,6 +477,8 @@
   "precision": 0.3637,
   "sensibilidad": 0.604,
   "f1": 0.454,
+  "mae_probabilidad": 17.14,
+  "brier": 0.0828,
   "matriz_confusion": {
    "tn": 5151,
    "fp": 838,
