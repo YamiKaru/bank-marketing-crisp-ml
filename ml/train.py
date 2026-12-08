@@ -318,6 +318,31 @@ puntos = np.linspace(0, 1, 51)
 curva_ganancia = [{"x": round(float(q), 4),
                    "y": round(float(0 if q == 0 else ganancia_acum[min(len(ganancia_acum)-1,
                         max(0, int(round(q*len(ganancia_acum)))-1))]), 4)} for q in puntos]
+# Grafico de calibracion: equivalente, para un modelo de clasificacion, al
+# grafico de predicho contra observado de un modelo de regresion. Se ordenan
+# las filas de prueba por probabilidad estimada y se parten en diez grupos del
+# mismo tamanio; en cada grupo se compara la probabilidad media que dio el
+# modelo con la proporcion que realmente contrato.
+N_GRUPOS = 10
+grupos = np.array_split(np.argsort(p_te, kind="stable"), N_GRUPOS)
+calibracion, ece = [], 0.0
+for gi, g in enumerate(grupos, 1):
+    est, obs = float(p_te[g].mean()), float(y_te[g].mean())
+    ece += len(g) / len(y_te) * abs(obs - est)
+    calibracion.append({
+        "grupo": gi, "n": int(len(g)),
+        "estimado": round(est * 100, 2), "observado": round(obs * 100, 2),
+        "desde": round(float(p_te[g].min()) * 100, 2),
+        "hasta": round(float(p_te[g].max()) * 100, 2),
+        "aceptaciones": int(y_te[g].sum()),
+    })
+print("\ncalibracion por decil de probabilidad estimada:")
+print(f"  {'grupo':>5} {'filas':>6} {'rango estimado':>18} {'estimado':>9} {'observado':>10}")
+for c in calibracion:
+    print(f"  {c['grupo']:>5} {c['n']:>6} {c['desde']:>8.2f} a {c['hasta']:>6.2f} % "
+          f"{c['estimado']:>8.2f} % {c['observado']:>9.2f} %")
+print(f"error de calibracion medio (ECE): {ece*100:.2f} puntos")
+
 fpr, tpr, _ = roc_curve(y_te, p_te)
 idx = np.linspace(0, len(fpr) - 1, 60).astype(int)
 curva_roc = [{"x": round(float(fpr[i]), 4), "y": round(float(tpr[i]), 4)} for i in idx]
@@ -465,6 +490,8 @@ informe = {
         "precision_lista": round(precision_lista * 100, 2),
         "tasa_base_prueba": round(tasa_prueba * 100, 2),
         "curva_ganancia": curva_ganancia, "curva_roc": curva_roc,
+        "calibracion": calibracion, "ece": round(ece * 100, 2),
+        "n_grupos_calibracion": N_GRUPOS,
     },
     "fase5": {"modelo_json_mb": round(tam / 1024 / 1024, 2),
               "n_arboles": len(modelo.estimators_), "casos": casos},

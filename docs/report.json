@@ -938,7 +938,101 @@
     "x": 1.0,
     "y": 1.0
    }
-  ]
+  ],
+  "calibracion": [
+   {
+    "grupo": 1,
+    "n": 679,
+    "estimado": 2.54,
+    "observado": 3.24,
+    "desde": 1.31,
+    "hasta": 3.19,
+    "aceptaciones": 22
+   },
+   {
+    "grupo": 2,
+    "n": 679,
+    "estimado": 3.78,
+    "observado": 3.09,
+    "desde": 3.19,
+    "hasta": 4.36,
+    "aceptaciones": 21
+   },
+   {
+    "grupo": 3,
+    "n": 678,
+    "estimado": 4.94,
+    "observado": 4.87,
+    "desde": 4.36,
+    "hasta": 5.52,
+    "aceptaciones": 33
+   },
+   {
+    "grupo": 4,
+    "n": 678,
+    "estimado": 6.11,
+    "observado": 3.83,
+    "desde": 5.52,
+    "hasta": 6.66,
+    "aceptaciones": 26
+   },
+   {
+    "grupo": 5,
+    "n": 678,
+    "estimado": 7.23,
+    "observado": 5.16,
+    "desde": 6.66,
+    "hasta": 7.81,
+    "aceptaciones": 35
+   },
+   {
+    "grupo": 6,
+    "n": 678,
+    "estimado": 8.45,
+    "observado": 7.52,
+    "desde": 7.81,
+    "hasta": 9.14,
+    "aceptaciones": 51
+   },
+   {
+    "grupo": 7,
+    "n": 678,
+    "estimado": 10.04,
+    "observado": 7.96,
+    "desde": 9.14,
+    "hasta": 11.02,
+    "aceptaciones": 54
+   },
+   {
+    "grupo": 8,
+    "n": 678,
+    "estimado": 12.35,
+    "observado": 10.18,
+    "desde": 11.02,
+    "hasta": 14.11,
+    "aceptaciones": 69
+   },
+   {
+    "grupo": 9,
+    "n": 678,
+    "estimado": 18.99,
+    "observado": 20.94,
+    "desde": 14.11,
+    "hasta": 26.88,
+    "aceptaciones": 142
+   },
+   {
+    "grupo": 10,
+    "n": 678,
+    "estimado": 41.62,
+    "observado": 50.15,
+    "desde": 26.92,
+    "hasta": 72.7,
+    "aceptaciones": 340
+   }
+  ],
+  "ece": 2.15,
+  "n_grupos_calibracion": 10
  },
  "fase5": {
   "modelo_json_mb": 1.58,

@@ -5,7 +5,7 @@
  "diferencia_maxima": 9.697798120100742e-14,
  "diferencia_maxima_casos": 4.248823515240474e-13,
  "tolerancia": 1e-9,
- "ms_por_prediccion": 0.0202,
+ "ms_por_prediccion": 0.0204,
  "bandas_distintas": 3,
  "resultado": "equivalencia verificada"
 }

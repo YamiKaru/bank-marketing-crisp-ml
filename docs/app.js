@@ -140,6 +140,7 @@ inicializarNavegacion();
   pintarImportancias();
   pintarMatriz();
   pintarGanancia();
+  pintarCalibracion();
   pintarDeriva();
   pintarConclusiones();
   prepararFormulario();
@@ -398,6 +399,62 @@ function pintarGanancia() {
     <line class="eje-rejilla" x1="${g.x(0)}" y1="${g.y(meta)}" x2="${g.x(1)}" y2="${g.y(meta)}" stroke="#a93c2c"/>
     <text class="eje-texto" x="${g.x(1)}" y="${g.y(meta) - 7}" text-anchor="end" fill="#a93c2c">meta: ${pct(meta * 100, 0)}</text>
   </svg>`;
+}
+
+function pintarCalibracion() {
+  const f4 = INFORME.fase4;
+  const cal = f4.calibracion;
+  const tope = Math.max(...cal.map((c) => Math.max(c.estimado, c.observado)));
+  const maxEje = Math.min(100, Math.ceil(tope / 10) * 10);
+  const g = marco({ w: 460, h: 390, ml: 52, mr: 18, mt: 18, mb: 54 });
+  const X = (v) => g.x(v / maxEje);
+  const Y = (v) => g.y(v / maxEje);
+
+  const ticks = [];
+  for (let v = 0; v <= maxEje; v += 10) ticks.push(v);
+
+  const rejilla = ticks.map((v) => `
+    <line class="eje-rejilla" x1="${g.x(0)}" y1="${Y(v)}" x2="${g.x(1)}" y2="${Y(v)}"/>
+    <text class="eje-texto" x="${g.ml - 9}" y="${Y(v) + 4}" text-anchor="end">${pct(v, 0)}</text>
+    <text class="eje-texto" x="${X(v)}" y="${g.y(0) + 19}" text-anchor="middle">${pct(v, 0)}</text>`).join("");
+
+  const linea = cal.map((c) => `${X(c.estimado).toFixed(1)},${Y(c.observado).toFixed(1)}`).join(" ");
+  const puntos = cal.map((c) => `
+    <circle class="marca-punto" cx="${X(c.estimado).toFixed(1)}" cy="${Y(c.observado).toFixed(1)}" r="5.5">
+      <title>Grupo ${c.grupo}: ${num(c.n)} clientes, el modelo estimó ${pct(c.estimado, 2)} y contrató el ${pct(c.observado, 2)}</title>
+    </circle>`).join("");
+
+  const ultimo = cal[cal.length - 1];
+
+  $("#gr-calibracion").innerHTML = `
+  <svg viewBox="0 0 ${g.w} ${g.h}" role="img"
+       aria-label="Gráfico de calibración: en los ${cal.length} grupos, la probabilidad estimada por el modelo sigue de cerca la proporción de clientes que realmente contrató; el error de calibración medio es de ${num(f4.ece, 2)} puntos.">
+    ${rejilla}
+    <line class="eje-linea" x1="${g.x(0)}" y1="${g.y(0)}" x2="${g.x(1)}" y2="${g.y(0)}"/>
+    <line class="eje-linea" x1="${g.x(0)}" y1="${g.y(0)}" x2="${g.x(0)}" y2="${g.y(1)}"/>
+    <line class="serie serie-diagonal" x1="${X(0)}" y1="${Y(0)}" x2="${X(maxEje)}" y2="${Y(maxEje)}"/>
+    <text class="eje-texto" text-anchor="middle" x="${X(maxEje * .80)}" y="${Y(maxEje * .56)}"
+          transform="rotate(-45 ${X(maxEje * .80)} ${Y(maxEje * .56)})">coincidencia exacta</text>
+    <polyline class="serie serie-modelo" points="${linea}" stroke-width="1.8" opacity=".55"/>
+    ${puntos}
+    <text class="eje-titulo" x="${g.x(.5)}" y="${g.h - 6}" text-anchor="middle">Probabilidad estimada por el modelo</text>
+    <text class="eje-titulo" x="0" y="0" text-anchor="middle"
+          transform="translate(13,${g.mt + g.ih / 2}) rotate(-90)">Proporción que realmente contrató</text>
+  </svg>`;
+
+  $("#pie-calibracion").innerHTML =
+    `Las ${num(f4.filas_prueba)} llamadas de prueba, ordenadas por la probabilidad que les dio el ` +
+    `modelo y repartidas en ${cal.length} grupos del mismo tamaño (unos ${num(cal[0].n)} clientes ` +
+    `cada uno). Cada punto compara la probabilidad media del grupo con la proporción que ` +
+    `efectivamente contrató. La diagonal indica coincidencia exacta.`;
+
+  $("#calibracion-lectura").innerHTML =
+    `El <strong>error de calibración medio es de ${num(f4.ece, 2)} puntos</strong>: las ` +
+    `probabilidades que muestra el formulario se corresponden de cerca con la realidad. ` +
+    `El grupo más alto es el interesante para el banco: el modelo le estimó ` +
+    `${pct(ultimo.estimado, 2)} y contrató el <strong>${pct(ultimo.observado, 2)}</strong>. ` +
+    `Es decir, el modelo se queda corto justo donde se actúa, y la lista de llamadas rinde algo ` +
+    `más de lo que promete.`;
 }
 
 function pintarDeriva() {

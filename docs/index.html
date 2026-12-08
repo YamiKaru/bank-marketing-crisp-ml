@@ -462,6 +462,30 @@
       </figure>
     </div>
 
+    <div class="rejilla-2" style="margin-top:22px">
+      <figure class="grafico grafico-tarjeta">
+        <h3>Calibración: estimado frente a observado</h3>
+        <div id="gr-calibracion" class="grafico-lienzo"></div>
+        <figcaption id="pie-calibracion">—</figcaption>
+      </figure>
+
+      <article class="tarjeta">
+        <h3>Cómo se lee este gráfico</h3>
+        <p>
+          Es el equivalente, para un modelo de clasificación, del gráfico de predicho contra
+          observado que se usa en regresión. Allí cada punto es un caso; aquí no puede serlo,
+          porque el resultado real de un cliente solo vale «sí» o «no» y todos los puntos
+          caerían en dos líneas. Por eso se agrupan.
+        </p>
+        <ul class="lista-marcada">
+          <li><strong>Sobre la diagonal:</strong> contrataron más clientes de los que el modelo esperaba; se quedó corto.</li>
+          <li><strong>Bajo la diagonal:</strong> contrataron menos; el modelo se pasó de optimista.</li>
+          <li><strong>Sobre la diagonal misma:</strong> la probabilidad anunciada coincide con lo que ocurrió.</li>
+        </ul>
+        <p id="calibracion-lectura">—</p>
+      </article>
+    </div>
+
     <h3 class="subtitulo">Métricas complementarias</h3>
     <div class="cifras">
       <div class="cifra"><strong data-val="fase4.auc" data-fmt="dec4">—</strong><span>ROC-AUC</span></div>

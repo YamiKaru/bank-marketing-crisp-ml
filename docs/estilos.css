@@ -408,6 +408,7 @@ hr { border: 0; border-top: 1px solid var(--borde); margin: 1rem 0; }
 .serie-modelo { stroke: var(--marca); }
 .serie-azar { stroke: var(--baja); stroke-width: 1.8; stroke-dasharray: 5 4; }
 .serie-deriva { stroke: var(--oro); }
+.serie-diagonal { stroke: var(--borde-fuerte); stroke-width: 1.8; stroke-dasharray: 6 4; }
 .marca-punto { fill: var(--oro); stroke: #fff; stroke-width: 2; }
 .marca-linea { stroke: var(--oro); stroke-width: 1.5; stroke-dasharray: 4 3; }
 .marca-texto { font: 700 11px var(--fuente); fill: var(--oro); }
