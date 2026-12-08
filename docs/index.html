@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>¿A quién llamar? · Modelo de Machine Learning con CRISP-ML(Q)</title>
+<meta name="description" content="Modelo de Machine Learning que ordena a los clientes de un banco por su probabilidad de contratar un depósito a plazo, documentado con la metodología CRISP-ML(Q).">
+<link rel="stylesheet" href="estilos.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%2311385f'/><path d='M26 70V48m18 22V34m18 36V42m18 28V26' stroke='%23e8b44a' stroke-width='9' stroke-linecap='round' fill='none'/></svg>">
+</head>
+<body>
+
+<a class="salto-contenido" href="#inicio">Saltar al contenido</a>
+
+<header class="barra" id="barra">
+  <div class="barra-interior">
+    <a class="marca" href="#inicio">
+      <span class="marca-icono" aria-hidden="true"></span>
+      <span class="marca-texto">¿A quién llamar?</span>
+    </a>
+    <nav class="nav" aria-label="Secciones del sitio">
+      <a href="#inicio">Inicio</a>
+      <a href="#datos">Problema y datos</a>
+      <a href="#preparacion">Preparación</a>
+      <a href="#modelo">Modelo</a>
+      <a href="#evaluacion">Evaluación</a>
+      <a href="#probar" class="nav-destacado">Probar el modelo</a>
+      <a href="#monitoreo">Monitoreo</a>
+    </nav>
+    <button class="nav-boton" id="nav-boton" aria-expanded="false" aria-label="Abrir el menú de secciones">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+  <div class="progreso" id="progreso" aria-hidden="true"></div>
+</header>
+
+<!-- =====================================================================
+     INICIO
+     ================================================================== -->
+<main>
+<section class="portada" id="inicio">
+  <div class="portada-fondo" aria-hidden="true"></div>
+  <div class="envoltura portada-interior">
+    <p class="etiqueta-seccion">Tecnologías Emergentes I · Unidad 4 · CRISP-ML(Q)</p>
+    <h1>¿A qué clientes llamar<br>en la próxima campaña?</h1>
+    <p class="portada-bajada">
+      Un banco solo tiene capacidad para llamar a una parte de su cartera. Este proyecto entrena un
+      modelo de Machine Learning que ordena a los clientes por su probabilidad de contratar un
+      depósito a plazo, para que el presupuesto de llamadas se gaste donde sí hay respuesta.
+    </p>
+
+    <div class="portada-cifras">
+      <div class="cifra-portada">
+        <strong data-val="fase4.metrica_principal.valor" data-fmt="pct1">—</strong>
+        <span>de las aceptaciones capturadas llamando solo al 20&nbsp;% de la cartera</span>
+      </div>
+      <div class="cifra-portada">
+        <strong data-val="fase4.mejora_veces" data-fmt="veces">—</strong>
+        <span>mejor que llamar al azar, medido sobre datos nunca vistos</span>
+      </div>
+      <div class="cifra-portada">
+        <strong data-val="fase1.datos.filas" data-fmt="miles">—</strong>
+        <span>llamadas reales de campañas del banco usadas para entrenar</span>
+      </div>
+    </div>
+
+    <div class="portada-acciones">
+      <a class="boton boton-primario" href="#probar">Probar el modelo</a>
+      <a class="boton boton-fantasma" href="#datos">Ver el proyecto fase por fase</a>
+    </div>
+
+    <div class="equipo" id="equipo">
+      <p class="equipo-titulo">Equipo</p>
+      <ul class="equipo-lista" id="equipo-lista"></ul>
+    </div>
+  </div>
+
+  <div class="envoltura">
+    <ol class="ruta" aria-label="Fases de CRISP-ML(Q)">
+      <li><a href="#datos"><span>1</span>Comprender</a></li>
+      <li><a href="#preparacion"><span>2</span>Preparar</a></li>
+      <li><a href="#modelo"><span>3</span>Modelar</a></li>
+      <li><a href="#evaluacion"><span>4</span>Evaluar</a></li>
+      <li><a href="#probar"><span>5</span>Desplegar</a></li>
+      <li><a href="#monitoreo"><span>6</span>Monitorear</a></li>
+    </ol>
+  </div>
+</section>
+
+<!-- =====================================================================
+     FASE 1 — PROBLEMA Y DATOS
+     ================================================================== -->
+<section class="seccion" id="datos">
+  <div class="envoltura">
+    <p class="etiqueta-seccion">Fase 1 de CRISP-ML(Q)</p>
+    <h2>Comprensión del negocio<br>y de los datos.</h2>
+    <p class="entradilla">
+      Se definió qué decisión concreta debe apoyar el modelo, con qué criterio se mediría su éxito,
+      y se verificó que el conjunto de datos elegido contiene la información disponible en el momento
+      de tomar esa decisión.
+    </p>
+
+    <div class="rejilla-2">
+      <article class="tarjeta tarjeta-destacada">
+        <h3>La decisión que se apoya</h3>
+        <p>
+          El banco prepara una campaña telefónica para colocar depósitos a plazo. El equipo comercial
+          <strong>no puede llamar a toda la cartera</strong>: cada llamada cuesta tiempo de un asesor.
+          La decisión es, entonces, <strong>a qué clientes llamar primero</strong> con el presupuesto
+          disponible.
+        </p>
+        <p>
+          El resultado del modelo se traduce en una acción directa: el cliente entra en la lista de
+          llamadas de esta campaña, queda en reserva, o se descarta para que la llamada se destine a
+          otro cliente.
+        </p>
+      </article>
+
+      <article class="tarjeta">
+        <h3>Criterio de éxito medible</h3>
+        <p class="criterio-texto" data-val="fase1.criterio_exito.texto">—</p>
+        <ul class="lista-marcada">
+          <li>
+            <strong>Presupuesto supuesto:</strong> llamadas al
+            <span data-val="fase1.criterio_exito.presupuesto" data-fmt="pct0">—</span> de la cartera.
+          </li>
+          <li>
+            <strong>Meta:</strong> capturar al menos el
+            <span data-val="fase1.criterio_exito.meta_cobertura" data-fmt="pct0">—</span>
+            de las aceptaciones.
+          </li>
+          <li>
+            <strong>Requisito de despliegue:</strong> el modelo exportado debe pesar menos de
+            <span data-val="fase1.criterio_exito.limite_mb">—</span> MB para cargar en el navegador.
+          </li>
+        </ul>
+        <p class="nota">
+          No se usó la exactitud como criterio: el 88&nbsp;% de los clientes no contrata, así que un
+          modelo que dijera «no» siempre acertaría el 88&nbsp;% de las veces y no serviría para
+          decidir a quién llamar.
+        </p>
+      </article>
+    </div>
+
+    <h3 class="subtitulo">El conjunto de datos</h3>
+    <div class="cifras">
+      <div class="cifra"><strong data-val="fase1.datos.filas" data-fmt="miles">—</strong><span>Llamadas registradas</span></div>
+      <div class="cifra"><strong data-val="fase1.datos.columnas">—</strong><span>Columnas del archivo</span></div>
+      <div class="cifra"><strong data-val="fase2.n_entradas">—</strong><span>Entradas del modelo</span></div>
+      <div class="cifra"><strong data-val="fase1.datos.faltantes">—</strong><span>Valores faltantes</span></div>
+      <div class="cifra"><strong data-val="fase1.datos.duplicados">—</strong><span>Filas duplicadas</span></div>
+      <div class="cifra"><strong data-val="fase1.datos.tasa_aceptacion" data-fmt="pct1raw">—</strong><span>Tasa de aceptación</span></div>
+    </div>
+
+    <div class="tarjeta tarjeta-fuente">
+      <h4>Origen</h4>
+      <p>
+        <strong data-val="fase1.datos.nombre">—</strong> ·
+        <span data-val="fase1.datos.fuente">—</span>.
+        Campañas telefónicas reales de un banco portugués entre
+        <span data-val="fase1.datos.periodo.desde" data-fmt="fecha">—</span> y
+        <span data-val="fase1.datos.periodo.hasta" data-fmt="fecha">—</span>.
+        Licencia <span data-val="fase1.datos.licencia">—</span>.
+      </p>
+      <p class="cita" data-val="fase1.datos.cita">—</p>
+      <p class="huella">
+        Huella SHA-256 del archivo usado:
+        <code data-val="fase1.datos.sha256">—</code>
+      </p>
+      <p class="enlaces-fuente">
+        <a class="enlace-externo" data-href="fase1.datos.url" target="_blank" rel="noopener noreferrer">Ficha del conjunto en UCI</a>
+        <a class="enlace-externo" href="datos/bank-full.csv" download>Descargar el archivo usado (4,6 MB)</a>
+        <a class="enlace-externo" href="datos/bank-names.txt" download>Descripción original de las variables</a>
+      </p>
+    </div>
+
+    <details class="plegable">
+      <summary>Consultar el significado de las 17 variables del archivo</summary>
+      <div class="tabla-envoltura">
+        <table class="tabla" id="tabla-diccionario">
+          <thead><tr><th>Variable</th><th>Significado</th><th>Tipo</th><th>Uso en el modelo</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </details>
+
+    <div class="aviso">
+      <h4>Un hallazgo que condicionó todo el proyecto</h4>
+      <p>
+        Al reconstruir la fecha de cada registro se comprobó que la tasa de aceptación
+        <strong>no es estable</strong>: pasó del
+        <span data-val="fase1.deriva_anual.0.tasa" data-fmt="pct1raw">—</span> en 2008 al
+        <span data-val="fase1.deriva_anual.2.tasa" data-fmt="pct1raw">—</span> en 2010.
+        Esto obligó a justificar la forma de partir los datos (fase 2) y es la base del plan de
+        monitoreo (fase 6).
+      </p>
+      <figure class="grafico">
+        <div id="gr-deriva" class="grafico-lienzo"></div>
+        <figcaption>
+          Tasa de aceptación mes a mes, de mayo de 2008 a noviembre de 2010. Calculada sobre las
+          <span data-val="fase1.datos.filas" data-fmt="miles">—</span> filas del archivo.
+        </figcaption>
+      </figure>
+    </div>
+
+    <div class="control-calidad">
+      <p class="cc-titulo">Control de calidad · Fase 1</p>
+      <p>
+        Se verificaron <span data-val="fase1.datos.filas" data-fmt="miles">—</span> filas,
+        <span data-val="fase1.datos.columnas">—</span> columnas,
+        <span data-val="fase1.datos.faltantes">—</span> valores faltantes y
+        <span data-val="fase1.datos.duplicados">—</span> duplicados. Todas las variables de entrada
+        describen al cliente y su historial antes de la llamada, que es exactamente lo que el banco
+        conoce en el momento de decidir a quién llamar.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- =====================================================================
+     FASE 2 — PREPARACIÓN
+     ================================================================== -->
+<section class="seccion seccion-alterna" id="preparacion">
+  <div class="envoltura">
+    <p class="etiqueta-seccion">Fase 2 de CRISP-ML(Q)</p>
+    <h2>Preparación de los datos.</h2>
+    <p class="entradilla">
+      Seis transformaciones convirtieron el archivo original en la matriz que recibe el modelo. Cada
+      una se justifica abajo en una línea.
+    </p>
+
+    <ol class="pasos">
+      <li>
+        <h3>Se excluyó <code>duration</code>, la duración de la llamada</h3>
+        <p>
+          Es la variable más predictiva del archivo y aun así se descartó: la duración solo se conoce
+          <em>cuando la llamada ya terminó</em>, y la decisión se toma <em>antes</em> de llamar.
+          Dejarla habría producido un modelo con métricas excelentes e inservible en la práctica.
+          La documentación de UCI advierte expresamente de ello.
+        </p>
+      </li>
+      <li>
+        <h3>Las <span data-val="fase2.numericas" data-fmt="largo">—</span> variables numéricas se mantuvieron en su escala original</h3>
+        <p>
+          <code>age</code>, <code>balance</code>, <code>day</code>, <code>campaign</code>,
+          <code>pdays</code> y <code>previous</code> no se escalaron: un bosque de árboles de
+          decisión corta por umbrales y no se ve afectado por la escala de cada variable.
+        </p>
+      </li>
+      <li>
+        <h3>Las <span data-val="fase2.binarias" data-fmt="largo">—</span> variables binarias se codificaron como 0 y 1</h3>
+        <p>
+          <code>default</code>, <code>housing</code> y <code>loan</code> solo toman los valores
+          «sí» y «no», así que una única columna por variable basta para representarlas.
+        </p>
+      </li>
+      <li>
+        <h3>Se derivó la variable <code>contactado_antes</code></h3>
+        <p>
+          En <code>pdays</code> el valor −1 no es un número de días: significa «nunca contactado».
+          Mezclar ese código con los días reales confundiría los cortes del árbol, así que se separó
+          en una variable propia.
+        </p>
+      </li>
+      <li>
+        <h3>Las 6 variables categóricas se codificaron <em>one-hot</em></h3>
+        <p>
+          <code>job</code>, <code>marital</code>, <code>education</code>, <code>contact</code>,
+          <code>month</code> y <code>poutcome</code> se convirtieron en
+          <span id="n-onehot">—</span> columnas de 0 y 1. Se evitó numerarlas (1, 2, 3…) porque eso
+          introduciría un orden entre categorías que no lo tienen: «obrero» no es mayor que
+          «directivo».
+        </p>
+      </li>
+      <li>
+        <h3>La variable objetivo se codificó como 1 = contrató, 0 = no contrató</h3>
+        <p>
+          Resultado: una matriz de <span data-val="fase1.datos.filas" data-fmt="miles">—</span> filas
+          por <strong data-val="fase2.n_entradas">—</strong> columnas de entrada, sin un solo valor
+          faltante.
+        </p>
+      </li>
+    </ol>
+
+    <h3 class="subtitulo">División en entrenamiento, validación y prueba</h3>
+    <div class="rejilla-2">
+      <div>
+        <div class="tabla-envoltura">
+          <table class="tabla" id="tabla-particiones">
+            <thead><tr><th>Partición</th><th>Filas</th><th>%</th><th>Aceptaciones</th><th>Tasa</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p class="nota">
+          La partición se hizo con <code>random_state=42</code> y estratificada: las tres partes
+          conservan la misma proporción de aceptaciones (en torno al 11,7&nbsp;%), de modo que las
+          métricas son comparables entre ellas.
+        </p>
+      </div>
+      <article class="tarjeta">
+        <h3>Por qué no se partió por fecha</h3>
+        <p>
+          Partir por fecha es lo habitual cuando los datos son una serie temporal, y se evaluó esa
+          opción. Se descartó al medirla: un corte temporal 70&nbsp;/&nbsp;15&nbsp;/&nbsp;15 dejaba
+          el entrenamiento con un <strong>5,8&nbsp;%</strong> de aceptaciones y la prueba con un
+          <strong>39,3&nbsp;%</strong>.
+        </p>
+        <p>
+          Con esa diferencia el modelo aprendería de un periodo en el que casi nadie contrataba y las
+          probabilidades que muestra el formulario quedarían sistemáticamente por debajo de la
+          realidad. Se eligió la partición aleatoria estratificada y <strong>la deriva medida se
+          trasladó a la fase 6</strong>, que es donde corresponde tratarla.
+        </p>
+      </article>
+    </div>
+
+    <div class="control-calidad">
+      <p class="cc-titulo">Control de calidad · Fase 2</p>
+      <p>
+        Se comprobó que la matriz no contiene valores faltantes, que ninguna fila aparece en dos
+        particiones a la vez, y que ni la variable objetivo <code>y</code> ni la variable excluida
+        <code>duration</code> figuran entre las
+        <span data-val="fase2.n_entradas">—</span> entradas del modelo. Las tres comprobaciones están
+        escritas como asertos en <code>ml/train.py</code>: si fallaran, el entrenamiento se
+        detendría.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- =====================================================================
+     FASE 3 — MODELO
+     ================================================================== -->
+<section class="seccion" id="modelo">
+  <div class="envoltura">
+    <p class="etiqueta-seccion">Fase 3 de CRISP-ML(Q)</p>
+    <h2>Modelado.</h2>
+    <p class="entradilla">
+      Se entrenaron tres bosques aleatorios con las mismas particiones y distinta complejidad, y se
+      eligió uno comparando su resultado en validación y su peso al exportarlo al navegador.
+    </p>
+
+    <div class="rejilla-2">
+      <article class="tarjeta tarjeta-destacada">
+        <h3>Algoritmo elegido: bosque aleatorio de clasificación</h3>
+        <p>
+          <code>RandomForestClassifier</code> promedia las estimaciones de muchos árboles de decisión
+          entrenados sobre muestras distintas de los datos. Se eligió por tres razones concretas de
+          este problema:
+        </p>
+        <ul class="lista-marcada">
+          <li>
+            <strong>Mezcla variables de tipos muy distintos</strong> (edad, saldo, profesión, mes)
+            sin necesidad de escalarlas ni de suponer relaciones lineales.
+          </li>
+          <li>
+            <strong>Entrega una probabilidad</strong>, no solo un sí o un no. Como la decisión real es
+            ordenar la cartera por prioridad, lo que se necesita es precisamente esa puntuación.
+          </li>
+          <li>
+            <strong>Se exporta a un archivo de texto</strong> recorrible desde JavaScript, lo que
+            permite que la predicción ocurra en el navegador sin servidor.
+          </li>
+        </ul>
+      </article>
+
+      <article class="tarjeta">
+        <h3>Parámetros del modelo final</h3>
+        <dl class="parametros" id="parametros"></dl>
+        <p class="nota">
+          <code>random_state=42</code> fija el azar del algoritmo: volver a ejecutar
+          <code>ml/train.py</code> produce exactamente el mismo modelo y las mismas métricas.
+        </p>
+      </article>
+    </div>
+
+    <h3 class="subtitulo">Las tres configuraciones comparadas</h3>
+    <div class="tabla-envoltura">
+      <table class="tabla tabla-configs" id="tabla-configs">
+        <thead>
+          <tr>
+            <th>Configuración</th><th>Árboles</th><th>Profundidad</th><th>Mín. por hoja</th>
+            <th>Nodos</th><th>Tamaño en el navegador</th><th>Cobertura en validación</th><th>AUC</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="nota" id="nota-configs">—</p>
+
+    <h3 class="subtitulo">Qué variables usa el modelo entrenado</h3>
+    <figure class="grafico">
+      <div id="gr-importancias" class="grafico-lienzo"></div>
+      <figcaption>
+        Importancia por reducción de impureza, calculada sobre el conjunto de entrenamiento. Indica
+        en qué variables se apoya el modelo para cortar, <strong>no</strong> una relación de causa y
+        efecto.
+      </figcaption>
+    </figure>
+
+    <div class="control-calidad">
+      <p class="cc-titulo">Control de calidad · Fase 3</p>
+      <p>
+        Se fijó la semilla aleatoria en <strong>42</strong> y se verificó que las tres configuraciones
+        se entrenaran con exactamente las mismas particiones, de modo que la comparación mide la
+        configuración y no el azar. El umbral de decisión se fijó usando solo validación, nunca el
+        conjunto de prueba.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- =====================================================================
+     FASE 4 — EVALUACIÓN
+     ================================================================== -->
+<section class="seccion seccion-alterna" id="evaluacion">
+  <div class="envoltura">
+    <p class="etiqueta-seccion">Fase 4 de CRISP-ML(Q)</p>
+    <h2>Evaluación.</h2>
+    <p class="entradilla">
+      El modelo elegido se aplicó a las
+      <span data-val="fase4.filas_prueba" data-fmt="miles">—</span> llamadas del conjunto de prueba,
+      reservado desde el principio y nunca utilizado para entrenar ni para elegir parámetros.
+    </p>
+
+    <div class="veredicto" id="veredicto">
+      <div class="veredicto-metrica">
+        <p class="veredicto-rotulo">Métrica principal</p>
+        <p class="veredicto-cifra"><span data-val="fase4.metrica_principal.valor" data-fmt="pct1">—</span></p>
+        <p class="veredicto-nombre" data-val="fase4.metrica_principal.nombre">—</p>
+      </div>
+      <div class="veredicto-comparacion">
+        <div class="barra-comparacion">
+          <p class="bc-rotulo">Lista ordenada por el modelo</p>
+          <div class="bc-pista"><div class="bc-relleno bc-modelo" id="bc-modelo"></div></div>
+          <p class="bc-valor"><span data-val="fase4.metrica_principal.valor" data-fmt="pct1">—</span> de las aceptaciones</p>
+        </div>
+        <div class="barra-comparacion">
+          <p class="bc-rotulo">Llamar al azar, con el mismo presupuesto</p>
+          <div class="bc-pista"><div class="bc-relleno bc-azar" id="bc-azar"></div></div>
+          <p class="bc-valor"><span data-val="fase4.cobertura_azar" data-fmt="pct0raw">—</span> de las aceptaciones</p>
+        </div>
+        <p class="veredicto-fallo" id="veredicto-fallo">—</p>
+      </div>
+    </div>
+
+    <div class="rejilla-2">
+      <figure class="grafico grafico-tarjeta">
+        <h3>Matriz de confusión</h3>
+        <div id="gr-matriz" class="grafico-lienzo"></div>
+        <figcaption id="pie-matriz">—</figcaption>
+      </figure>
+
+      <figure class="grafico grafico-tarjeta">
+        <h3>Curva de ganancia acumulada</h3>
+        <div id="gr-ganancia" class="grafico-lienzo"></div>
+        <figcaption>
+          Recorriendo la cartera de mayor a menor probabilidad, qué proporción de las aceptaciones se
+          ha capturado. La diagonal es lo que daría llamar al azar; la línea vertical marca el
+          presupuesto del 20&nbsp;%.
+        </figcaption>
+      </figure>
+    </div>
+
+    <h3 class="subtitulo">Métricas complementarias</h3>
+    <div class="cifras">
+      <div class="cifra"><strong data-val="fase4.auc" data-fmt="dec4">—</strong><span>ROC-AUC</span></div>
+      <div class="cifra"><strong data-val="fase4.pr_auc" data-fmt="dec4">—</strong><span>Precisión media (PR-AUC)</span></div>
+      <div class="cifra"><strong data-val="fase4.exactitud" data-fmt="pct1frac">—</strong><span>Exactitud en el umbral</span></div>
+      <div class="cifra"><strong data-val="fase4.sensibilidad" data-fmt="pct1frac">—</strong><span>Sensibilidad en el umbral</span></div>
+      <div class="cifra"><strong data-val="fase4.precision" data-fmt="pct1frac">—</strong><span>Precisión en el umbral</span></div>
+      <div class="cifra"><strong data-val="fase4.f1" data-fmt="dec3">—</strong><span>F1 en el umbral</span></div>
+    </div>
+
+    <div class="rejilla-2">
+      <article class="tarjeta tarjeta-destacada">
+        <h3>Conclusión sobre el criterio de éxito</h3>
+        <p id="conclusion-criterio">—</p>
+        <p id="conclusion-negocio">—</p>
+      </article>
+      <article class="tarjeta tarjeta-limites">
+        <h3>Qué no demuestran estos resultados</h3>
+        <ul class="lista-marcada">
+          <li>
+            Las métricas valen para <strong>esta cartera y estas campañas</strong>, de 2008 a 2010.
+            No están validadas para otro banco, otro país ni para operar hoy.
+          </li>
+          <li>
+            Un buen resultado promedio no garantiza acierto en cada cliente concreto: de cada 100
+            llamadas de la lista, cerca de 64 siguen terminando en una negativa.
+          </li>
+          <li>
+            El modelo ordena por probabilidad de contratación; <strong>no</strong> estima el importe
+            del depósito ni la rentabilidad de cada cliente, datos que el archivo no contiene.
+          </li>
+        </ul>
+      </article>
+    </div>
+
+    <div class="control-calidad">
+      <p class="cc-titulo">Control de calidad · Fase 4</p>
+      <p>
+        El modelo se evaluó con las <span data-val="fase4.filas_prueba" data-fmt="miles">—</span>
+        filas del conjunto de prueba, que no se usaron en el entrenamiento. Ni la configuración del
+        bosque ni el umbral de decisión se eligieron mirando esos resultados: ambos se fijaron solo
+        con el conjunto de validación.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- =====================================================================
+     FASE 5 — PROBAR EL MODELO
+     ================================================================== -->
+<section class="seccion seccion-oscura" id="probar">
+  <div class="envoltura">
+    <p class="etiqueta-seccion">Fase 5 de CRISP-ML(Q) · Parte experimental</p>
+    <h2>Probar el modelo.</h2>
+    <p class="entradilla">
+      El modelo entrenado está integrado en esta página. Introduzca los datos de un cliente y el
+      bosque de <span data-val="fase5.n_arboles">—</span> árboles calculará, aquí mismo en su
+      navegador, la probabilidad de que contrate el depósito y la acción recomendada.
+    </p>
+
+    <div class="cargando" id="cargando">
+      <span class="girador" aria-hidden="true"></span>
+      <span id="cargando-texto">Cargando el modelo entrenado…</span>
+    </div>
+
+    <div class="experimento" id="experimento" hidden>
+
+      <div class="casos">
+        <p class="casos-titulo">Casos de prueba precargados</p>
+        <p class="casos-ayuda">
+          Tres clientes reales del conjunto de prueba, que el modelo nunca vio al entrenar. Cada uno
+          produce una recomendación distinta. Al cargarlos se muestra también lo que ocurrió en
+          realidad.
+        </p>
+        <div class="casos-botones" id="casos-botones" role="group" aria-label="Casos de prueba precargados"></div>
+      </div>
+
+      <form class="formulario" id="formulario" novalidate>
+        <fieldset>
+          <legend>Datos del cliente</legend>
+          <div class="campos">
+            <label class="campo">
+              <span class="campo-rotulo">Edad</span>
+              <input type="number" name="age" min="18" max="95" step="1" required>
+              <span class="campo-ayuda">Años. Entre 18 y 95 en los datos.</span>
+            </label>
+            <label class="campo">
+              <span class="campo-rotulo">Profesión</span>
+              <select name="job" required></select>
+              <span class="campo-ayuda">Tipo de trabajo registrado por el banco.</span>
+            </label>
+            <label class="campo">
+              <span class="campo-rotulo">Estado civil</span>
+              <select name="marital" required></select>
+              <span class="campo-ayuda">«Divorciado» incluye también viudo.</span>
+            </label>
+            <label class="campo">
+              <span class="campo-rotulo">Nivel de estudios</span>
+              <select name="education" required></select>
+              <span class="campo-ayuda">Máximo nivel alcanzado.</span>
+            </label>
+            <label class="campo">
+              <span class="campo-rotulo">Saldo medio anual</span>
+              <input type="number" name="balance" min="-8019" max="102127" step="1" required>
+              <span class="campo-ayuda">En euros. Puede ser negativo (descubierto).</span>
+            </label>
+            <label class="campo">
+              <span class="campo-rotulo">¿Tiene un crédito en mora?</span>
+              <select name="default" required></select>
+              <span class="campo-ayuda">Impago registrado en el banco.</span>
+            </label>
+            <label class="campo">
+              <span class="campo-rotulo">¿Tiene préstamo hipotecario?</span>
+              <select name="housing" required></select>
+              <span class="campo-ayuda">Hipoteca vigente.</span>
+            </label>
+            <label class="campo">
+              <span class="campo-rotulo">¿Tiene préstamo personal?</span>
+              <select name="loan" required></select>
+              <span class="campo-ayuda">Préstamo al consumo vigente.</span>
+            </label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Contacto de esta campaña</legend>
+          <div class="campos">
+            <label class="campo">
+              <span class="campo-rotulo">Medio de contacto</span>
+              <select name="contact" required></select>
+              <span class="campo-ayuda">Cómo se contactó al cliente.</span>
+            </label>
+            <label class="campo">
+              <span class="campo-rotulo">Mes del contacto</span>
+              <select name="month" required></select>
+              <span class="campo-ayuda">Mes en que se haría la llamada.</span>
+            </label>
+            <label class="campo">
+              <span class="campo-rotulo">Día del mes</span>
+              <input type="number" name="day" min="1" max="31" step="1" required>
+              <span class="campo-ayuda">Del 1 al 31.</span>
+            </label>
+            <label class="campo">
+              <span class="campo-rotulo">Llamadas ya hechas en esta campaña</span>
+              <input type="number" name="campaign" min="1" max="63" step="1" required>
+              <span class="campo-ayuda">Incluye la llamada actual. Mínimo 1.</span>
+            </label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Historial de campañas anteriores</legend>
+          <div class="campos">
+            <label class="campo">
+              <span class="campo-rotulo">Resultado de la campaña anterior</span>
+              <select name="poutcome" required></select>
+              <span class="campo-ayuda">La variable más influyente del modelo.</span>
+            </label>
+            <label class="campo">
+              <span class="campo-rotulo">Días desde el último contacto</span>
+              <input type="number" name="pdays" min="-1" max="871" step="1" required>
+              <span class="campo-ayuda">Escriba <strong>−1</strong> si nunca fue contactado antes.</span>
+            </label>
+            <label class="campo">
+              <span class="campo-rotulo">Contactos antes de esta campaña</span>
+              <input type="number" name="previous" min="0" max="275" step="1" required>
+              <span class="campo-ayuda">0 si nunca fue contactado.</span>
+            </label>
+          </div>
+        </fieldset>
+
+        <p class="error-formulario" id="error-formulario" role="alert" hidden></p>
+
+        <div class="formulario-acciones">
+          <button type="submit" class="boton boton-primario boton-grande">Calcular la recomendación</button>
+          <button type="reset" class="boton boton-fantasma" id="boton-limpiar">Volver a valores medios</button>
+        </div>
+      </form>
+
+      <div class="resultado" id="resultado" hidden aria-live="polite">
+        <div class="resultado-cabecera">
+          <div class="resultado-prob">
+            <p class="r-rotulo">Probabilidad de que contrate el depósito</p>
+            <p class="r-cifra" id="r-prob">—</p>
+            <div class="medidor">
+              <div class="medidor-pista">
+                <div class="medidor-zona medidor-baja" id="mz-baja"></div>
+                <div class="medidor-zona medidor-media" id="mz-media"></div>
+                <div class="medidor-zona medidor-alta" id="mz-alta"></div>
+                <div class="medidor-aguja" id="medidor-aguja"></div>
+              </div>
+              <div class="medidor-escala">
+                <span>0&nbsp;%</span>
+                <span id="medidor-u1">—</span>
+                <span id="medidor-u2">—</span>
+                <span>100&nbsp;%</span>
+              </div>
+            </div>
+          </div>
+          <div class="resultado-accion" id="resultado-accion">
+            <p class="r-rotulo">Acción recomendada</p>
+            <p class="r-banda" id="r-banda">—</p>
+            <p class="r-accion" id="r-accion">—</p>
+            <p class="r-detalle" id="r-detalle">—</p>
+          </div>
+        </div>
+
+        <div class="resultado-explicacion">
+          <p class="r-rotulo">Por qué el modelo responde esto</p>
+          <ul id="r-razones"></ul>
+        </div>
+
+        <div class="resultado-real" id="resultado-real" hidden>
+          <p class="r-rotulo">Comparación con lo que ocurrió en realidad</p>
+          <div class="comparacion" id="comparacion"></div>
+          <p class="r-detalle" id="r-real-nota">—</p>
+        </div>
+      </div>
+    </div>
+
+    <details class="plegable plegable-oscuro">
+      <summary>Cómo se integró el modelo en esta página</summary>
+      <div class="plegable-cuerpo">
+        <p>
+          El entrenamiento ocurrió <strong>antes</strong>, en Python. El archivo
+          <code>ml/train.py</code> guardó el bosque entrenado en dos formatos: <code>model.joblib</code>,
+          para recuperarlo desde Python, y <code>model.json</code>, que contiene los
+          <span data-val="fase5.n_arboles">—</span> árboles como listas de números
+          (<span data-val="fase5.modelo_json_mb">—</span> MB).
+        </p>
+        <p>
+          Al abrir esta sección, el navegador descarga <code>model.json</code> una sola vez. Cuando
+          usted pulsa «Calcular la recomendación», el archivo <code>modelo.js</code> codifica los
+          valores del formulario en el mismo orden de las
+          <span data-val="fase2.n_entradas">—</span> columnas con que se entrenó, recorre cada árbol
+          hasta su hoja y promedia los <span data-val="fase5.n_arboles">—</span> resultados. Es la
+          misma operación que hace <code>predict_proba</code> en scikit-learn.
+        </p>
+        <p>
+          <strong>No hay servidor ni base de datos.</strong> Modificar los valores del formulario no
+          reentrena nada: el modelo es fijo y la página solo lo consulta.
+        </p>
+      </div>
+    </details>
+
+    <div class="control-calidad control-calidad-oscuro" id="cc-fase5">
+      <p class="cc-titulo">Control de calidad · Fase 5</p>
+      <p id="cc-fase5-texto">—</p>
+      <p class="enlaces-fuente">
+        <a class="enlace-externo" href="model.json" download>Descargar el modelo del navegador</a>
+        <a class="enlace-externo" href="verificacion.json" download>Descargar la verificación</a>
+        <a class="enlace-externo" href="report.json" download>Descargar el informe de métricas</a>
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- =====================================================================
+     FASE 6 — MONITOREO
+     ================================================================== -->
+<section class="seccion" id="monitoreo">
+  <div class="envoltura">
+    <p class="etiqueta-seccion">Fase 6 de CRISP-ML(Q)</p>
+    <h2>Monitoreo y mantenimiento.</h2>
+    <p class="entradilla">
+      Qué puede cambiar en los datos, qué señal avisaría de que el modelo dejó de servir, y qué uso
+      indebido podría hacerse de él.
+    </p>
+
+    <div class="rejilla-3">
+      <article class="tarjeta">
+        <h3><span class="numero-tarjeta">1</span>Qué cambiaría en los datos</h3>
+        <p>
+          Este proyecto <strong>ya observó el cambio</strong>, no lo supone: la tasa de aceptación
+          pasó del <span data-val="fase6.deriva_observada.min" data-fmt="pct1raw">—</span> al
+          <span data-val="fase6.deriva_observada.max" data-fmt="pct1raw">—</span> en dos años y
+          medio, al mismo tiempo que el banco concentraba las llamadas en clientes con historial de
+          éxito.
+        </p>
+        <p>También cambiarían:</p>
+        <ul class="lista-marcada">
+          <li>Los <strong>tipos de interés</strong>, que hacen más o menos atractivo un depósito a plazo.</li>
+          <li>La <strong>composición de la cartera</strong>: profesiones, edades y niveles de saldo.</li>
+          <li>Los <strong>canales</strong>: en los datos, el contacto por móvil ya desplazaba al fijo.</li>
+          <li>La <strong>propia campaña</strong>: si el banco cambia a quién llama, cambia la población que el modelo ve.</li>
+        </ul>
+      </article>
+
+      <article class="tarjeta tarjeta-destacada">
+        <h3><span class="numero-tarjeta">2</span>Señal para reentrenar</h3>
+        <p>
+          El indicador que se vigilaría es la <strong>cobertura real de la lista</strong>: de las
+          aceptaciones conseguidas en un mes de campaña, qué proporción estaba en el 20&nbsp;%
+          priorizado por el modelo.
+        </p>
+        <div class="umbral-caja">
+          <p class="umbral-valor" data-val="fase4.metrica_principal.valor" data-fmt="pct1">—</p>
+          <p class="umbral-rotulo">cobertura medida en prueba, punto de partida del seguimiento</p>
+          <hr>
+          <p class="umbral-valor umbral-alerta"><span data-val="fase6.umbral_reentrenamiento" data-fmt="pct0raw">—</span></p>
+          <p class="umbral-rotulo">
+            si la cobertura cae por debajo de este valor <strong>dos meses seguidos</strong>, se
+            reentrena el modelo con los datos nuevos
+          </p>
+        </div>
+        <p class="nota">
+          Ese umbral es el propio criterio de éxito de la fase 1: por debajo de él el modelo deja de
+          cumplir aquello para lo que se construyó. Un modelo reentrenado tendría que superar una
+          evaluación nueva antes de sustituir al actual.
+        </p>
+        <p>
+          Como señal adicional se revisaría a diario la proporción de entradas fuera de rango
+          (edades, saldos o categorías que no aparecen en los datos de entrenamiento). Si pasara del
+          5&nbsp;% de los casos de una semana, se suspenderían las recomendaciones automáticas.
+        </p>
+      </article>
+
+      <article class="tarjeta tarjeta-limites">
+        <h3><span class="numero-tarjeta">3</span>Riesgo ético o de mal uso</h3>
+        <p>
+          El riesgo principal es que el modelo se convierta en un <strong>filtro de exclusión</strong>.
+          Entre sus entradas hay profesión, estado civil y nivel de estudios: si la lista se usara
+          para decidir a quién se le <em>ofrece</em> un producto —y no solo en qué orden se llama—,
+          clientes de profesiones peor valoradas por el histórico dejarían de recibir ofertas que sí
+          les convienen, y el modelo siguiente aprendería de un histórico aún más sesgado.
+        </p>
+        <p><strong>Medidas propuestas:</strong></p>
+        <ul class="lista-marcada">
+          <li>
+            Usar el modelo solo para <strong>ordenar la lista</strong>, nunca para denegar el acceso a
+            un producto, y atender siempre al cliente que lo solicita por su cuenta.
+          </li>
+          <li>
+            Reservar una <strong>parte del presupuesto de llamadas al azar</strong>, fuera del orden
+            del modelo: evita el círculo cerrado de aprender solo de los clientes ya priorizados.
+          </li>
+          <li>
+            Revisar la <strong>tasa de contratación por profesión y nivel de estudios</strong> antes
+            de cada campaña, para detectar grupos sistemáticamente excluidos.
+          </li>
+          <li>
+            El segundo riesgo es la <strong>presión comercial</strong>: una probabilidad alta indica
+            interés previsible, no que el depósito convenga a ese cliente. La recomendación es
+            «llamar», nunca «insistir».
+          </li>
+        </ul>
+      </article>
+    </div>
+
+    <div class="control-calidad">
+      <p class="cc-titulo">Control de calidad · Fase 6</p>
+      <p>
+        Quedaron definidos el indicador (cobertura real de la lista en el 20&nbsp;% priorizado), el
+        umbral que activa la revisión
+        (<span data-val="fase6.umbral_reentrenamiento" data-fmt="pct0raw">—</span>), la duración de la
+        alerta (dos meses consecutivos) y la acción correspondiente (reentrenar y volver a evaluar
+        antes de sustituir el modelo). El resultado de esta fase es un plan: el sitio no está
+        conectado a un sistema del banco ni vigila nada de forma automática.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- =====================================================================
+     IMPLEMENTACIÓN
+     ================================================================== -->
+<section class="seccion seccion-alterna" id="implementacion">
+  <div class="envoltura">
+    <p class="etiqueta-seccion">Reproducibilidad</p>
+    <h2>Cómo está hecho.</h2>
+    <p class="entradilla">
+      El entrenamiento se hizo en Python y la predicción del sitio está en JavaScript. Todas las
+      cifras que aparecen en esta página se leen de <code>report.json</code>, el informe que genera el
+      entrenamiento: no hay números escritos a mano.
+    </p>
+
+    <div class="tabla-envoltura">
+      <table class="tabla">
+        <thead><tr><th>Tecnología o archivo</th><th>Función en el proyecto</th></tr></thead>
+        <tbody>
+          <tr><td><code>Python</code>, <code>pandas</code>, <code>numpy</code></td>
+              <td>Leer el CSV, reconstruir las fechas, codificar las variables y separar las particiones.</td></tr>
+          <tr><td><code>scikit-learn</code></td>
+              <td>Entrenar <code>RandomForestClassifier</code> y calcular todas las métricas de evaluación.</td></tr>
+          <tr><td><code>ml/train.py</code></td>
+              <td>Ejecuta las fases 1 a 4 de principio a fin y exporta el modelo y el informe. Es el único archivo que hay que correr para reproducir el proyecto.</td></tr>
+          <tr><td><code>ml/model.joblib</code></td>
+              <td>El bosque entrenado, guardado en binario para recuperarlo desde Python. No es el conjunto de datos ni un programa que el visitante deba ejecutar.</td></tr>
+          <tr><td><code>docs/model.json</code></td>
+              <td>Los mismos árboles exportados como texto (<span data-val="fase5.modelo_json_mb">—</span> MB). Es el archivo que usa esta página para predecir.</td></tr>
+          <tr><td><code>docs/modelo.js</code></td>
+              <td>Recorre los árboles y promedia sus resultados. El mismo archivo lo usan la página y el verificador, así que no pueden desviarse.</td></tr>
+          <tr><td><code>ml/verify.mjs</code></td>
+              <td>Se ejecuta con Node.js y compara las predicciones de JavaScript contra las de Python en las <span data-val="fase4.filas_prueba" data-fmt="miles">—</span> filas de prueba.</td></tr>
+          <tr><td><code>docs/report.json</code>, <code>docs/verificacion.json</code></td>
+              <td>Métricas, parámetros, casos de prueba, versiones de las bibliotecas y resultado de la verificación.</td></tr>
+          <tr><td><code>HTML</code>, <code>CSS</code>, <code>JavaScript</code></td>
+              <td>El sitio, sin framework ni paso de compilación. Publicado como archivos estáticos en GitHub Pages.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="subtitulo">Versiones usadas</h3>
+    <dl class="parametros" id="versiones"></dl>
+
+    <div class="cierre">
+      <h3>Resultado del proyecto</h3>
+      <p>
+        Se completaron las seis fases de CRISP-ML(Q), cada una con su control de calidad. El modelo
+        cumple el criterio de éxito definido antes de entrenarlo
+        (<span data-val="fase4.metrica_principal.valor" data-fmt="pct1">—</span> de cobertura frente
+        a la meta del <span data-val="fase1.criterio_exito.meta_cobertura" data-fmt="pct0">—</span>),
+        está integrado en esta página y su respuesta se traduce en una acción concreta para el equipo
+        comercial.
+      </p>
+      <a class="boton boton-primario" href="#probar">Probar el modelo</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="pie">
+  <div class="envoltura pie-interior">
+    <p>
+      <strong>¿A quién llamar?</strong> · Proyecto final de Tecnologías Emergentes I ·
+      Unidad 4: Fundamentos de Machine Learning
+    </p>
+    <p class="pie-equipo" id="pie-equipo"></p>
+    <p class="pie-nota">
+      Datos: Bank Marketing, UCI Machine Learning Repository (Moro, Laureano y Cortez, 2011),
+      licencia CC BY 4.0. Trabajo académico: el modelo no está validado para uso real y sus
+      resultados corresponden a campañas de 2008 a 2010.
+    </p>
+  </div>
+</footer>
+
+<noscript>
+  <div class="sin-js">
+    Esta página calcula la predicción en su navegador, por lo que necesita JavaScript activado para
+    mostrar las métricas y la sección «Probar el modelo».
+  </div>
+</noscript>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>

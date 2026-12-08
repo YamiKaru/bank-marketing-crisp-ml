@@ -1,0 +1,15 @@
+# entorno de Python
+.venv/
+__pycache__/
+*.pyc
+
+# descarga original del dataset (se extrae de aqui; la copia util esta en docs/datos/)
+data/
+
+# documento de la evaluacion
+*.docx
+
+# sistema
+Thumbs.db
+desktop.ini
+.DS_Store

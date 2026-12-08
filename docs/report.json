@@ -1,0 +1,1029 @@
+{
+ "proyecto": "A que clientes llamar en una campania de deposito a plazo",
+ "generado_con": {
+  "python": "3.13.16",
+  "scikit_learn": "1.9.1",
+  "pandas": "3.1.2",
+  "numpy": "2.5.5",
+  "joblib": "1.6.0"
+ },
+ "fase1": {
+  "decision": "A que clientes del banco llamar en la proxima campania de deposito a plazo.",
+  "criterio_exito": {
+   "texto": "Con un presupuesto que solo permite llamar al 20 % de los clientes, la lista ordenada por el modelo debe capturar al menos el 50 % de las aceptaciones; llamar al azar capturaria cerca del 20 %.",
+   "presupuesto": 0.2,
+   "meta_cobertura": 0.5,
+   "limite_mb": 2.0
+  },
+  "datos": {
+   "nombre": "Bank Marketing (bank-full.csv)",
+   "fuente": "UCI Machine Learning Repository, id 222",
+   "url": "https://archive.ics.uci.edu/dataset/222/bank+marketing",
+   "cita": "S. Moro, R. Laureano y P. Cortez (2011). Using Data Mining for Bank Direct Marketing: An Application of the CRISP-DM Methodology. ESM'2011, pp. 117-121.",
+   "licencia": "CC BY 4.0",
+   "filas": 45211,
+   "columnas": 17,
+   "entradas_modelo": 48,
+   "faltantes": 0,
+   "duplicados": 0,
+   "bytes": 4610348,
+   "sha256": "d1513ec63b385506f7cfce9f2c5caa9fe99e7ba4e8c3fa264b3aaf0f849ed32d",
+   "tasa_aceptacion": 11.7,
+   "aceptaciones": 5289,
+   "rechazos": 39922,
+   "periodo": {
+    "desde": "2008-05-05",
+    "hasta": "2010-11-17"
+   }
+  },
+  "diccionario": [
+   {
+    "variable": "age",
+    "descripcion": "Edad del cliente en anios",
+    "tipo": "Numerica",
+    "uso": "Entrada"
+   },
+   {
+    "variable": "job",
+    "descripcion": "Tipo de trabajo (12 categorias)",
+    "tipo": "Categorica",
+    "uso": "Entrada"
+   },
+   {
+    "variable": "marital",
+    "descripcion": "Estado civil: casado, soltero o divorciado",
+    "tipo": "Categorica",
+    "uso": "Entrada"
+   },
+   {
+    "variable": "education",
+    "descripcion": "Nivel de estudios: primario, secundario, terciario o desconocido",
+    "tipo": "Categorica",
+    "uso": "Entrada"
+   },
+   {
+    "variable": "default",
+    "descripcion": "Tiene un credito en mora",
+    "tipo": "Binaria",
+    "uso": "Entrada"
+   },
+   {
+    "variable": "balance",
+    "descripcion": "Saldo medio anual de la cuenta, en euros",
+    "tipo": "Numerica",
+    "uso": "Entrada"
+   },
+   {
+    "variable": "housing",
+    "descripcion": "Tiene un prestamo hipotecario",
+    "tipo": "Binaria",
+    "uso": "Entrada"
+   },
+   {
+    "variable": "loan",
+    "descripcion": "Tiene un prestamo personal",
+    "tipo": "Binaria",
+    "uso": "Entrada"
+   },
+   {
+    "variable": "contact",
+    "descripcion": "Medio del ultimo contacto: movil, fijo o desconocido",
+    "tipo": "Categorica",
+    "uso": "Entrada"
+   },
+   {
+    "variable": "day",
+    "descripcion": "Dia del mes del ultimo contacto",
+    "tipo": "Numerica",
+    "uso": "Entrada"
+   },
+   {
+    "variable": "month",
+    "descripcion": "Mes del ultimo contacto",
+    "tipo": "Categorica",
+    "uso": "Entrada"
+   },
+   {
+    "variable": "duration",
+    "descripcion": "Duracion en segundos de la ultima llamada",
+    "tipo": "Numerica",
+    "uso": "Excluida (fuga de informacion)"
+   },
+   {
+    "variable": "campaign",
+    "descripcion": "Numero de contactos hechos a este cliente en esta campania",
+    "tipo": "Numerica",
+    "uso": "Entrada"
+   },
+   {
+    "variable": "pdays",
+    "descripcion": "Dias transcurridos desde el ultimo contacto de una campania anterior (-1 = nunca)",
+    "tipo": "Numerica",
+    "uso": "Entrada"
+   },
+   {
+    "variable": "previous",
+    "descripcion": "Numero de contactos hechos antes de esta campania",
+    "tipo": "Numerica",
+    "uso": "Entrada"
+   },
+   {
+    "variable": "poutcome",
+    "descripcion": "Resultado de la campania anterior: exito, fracaso, otro o desconocido",
+    "tipo": "Categorica",
+    "uso": "Entrada"
+   },
+   {
+    "variable": "y",
+    "descripcion": "El cliente contrato el deposito a plazo",
+    "tipo": "Binaria",
+    "uso": "Objetivo"
+   }
+  ],
+  "deriva_anual": [
+   {
+    "anio": 2008,
+    "filas": 27729,
+    "tasa": 5.05
+   },
+   {
+    "anio": 2009,
+    "filas": 14862,
+    "tasa": 17.06
+   },
+   {
+    "anio": 2010,
+    "filas": 2620,
+    "tasa": 51.6
+   }
+  ],
+  "deriva_mensual": [
+   {
+    "periodo": "2008-05",
+    "filas": 7957,
+    "tasa": 3.24
+   },
+   {
+    "periodo": "2008-06",
+    "filas": 4486,
+    "tasa": 4.48
+   },
+   {
+    "periodo": "2008-07",
+    "filas": 6380,
+    "tasa": 6.02
+   },
+   {
+    "periodo": "2008-08",
+    "filas": 5215,
+    "tasa": 5.52
+   },
+   {
+    "periodo": "2008-10",
+    "filas": 80,
+    "tasa": 61.25
+   },
+   {
+    "periodo": "2008-11",
+    "filas": 3598,
+    "tasa": 6.11
+   },
+   {
+    "periodo": "2008-12",
+    "filas": 13,
+    "tasa": 7.69
+   },
+   {
+    "periodo": "2009-01",
+    "filas": 1176,
+    "tasa": 3.23
+   },
+   {
+    "periodo": "2009-02",
+    "filas": 2296,
+    "tasa": 11.11
+   },
+   {
+    "periodo": "2009-03",
+    "filas": 258,
+    "tasa": 48.45
+   },
+   {
+    "periodo": "2009-04",
+    "filas": 2718,
+    "tasa": 16.59
+   },
+   {
+    "periodo": "2009-05",
+    "filas": 5575,
+    "tasa": 9.56
+   },
+   {
+    "periodo": "2009-06",
+    "filas": 642,
+    "tasa": 37.54
+   },
+   {
+    "periodo": "2009-07",
+    "filas": 207,
+    "tasa": 36.71
+   },
+   {
+    "periodo": "2009-08",
+    "filas": 772,
+    "tasa": 34.2
+   },
+   {
+    "periodo": "2009-09",
+    "filas": 282,
+    "tasa": 43.62
+   },
+   {
+    "periodo": "2009-10",
+    "filas": 438,
+    "tasa": 42.01
+   },
+   {
+    "periodo": "2009-11",
+    "filas": 297,
+    "tasa": 49.49
+   },
+   {
+    "periodo": "2009-12",
+    "filas": 201,
+    "tasa": 49.25
+   },
+   {
+    "periodo": "2010-01",
+    "filas": 227,
+    "tasa": 45.81
+   },
+   {
+    "periodo": "2010-02",
+    "filas": 353,
+    "tasa": 52.69
+   },
+   {
+    "periodo": "2010-03",
+    "filas": 219,
+    "tasa": 56.16
+   },
+   {
+    "periodo": "2010-04",
+    "filas": 214,
+    "tasa": 58.88
+   },
+   {
+    "periodo": "2010-05",
+    "filas": 234,
+    "tasa": 57.26
+   },
+   {
+    "periodo": "2010-06",
+    "filas": 213,
+    "tasa": 48.83
+   },
+   {
+    "periodo": "2010-07",
+    "filas": 308,
+    "tasa": 54.22
+   },
+   {
+    "periodo": "2010-08",
+    "filas": 260,
+    "tasa": 52.31
+   },
+   {
+    "periodo": "2010-09",
+    "filas": 297,
+    "tasa": 49.16
+   },
+   {
+    "periodo": "2010-10",
+    "filas": 220,
+    "tasa": 40.91
+   },
+   {
+    "periodo": "2010-11",
+    "filas": 75,
+    "tasa": 48.0
+   }
+  ]
+ },
+ "fase2": {
+  "excluidas": [
+   "duration"
+  ],
+  "numericas": [
+   "age",
+   "balance",
+   "day",
+   "campaign",
+   "pdays",
+   "previous"
+  ],
+  "binarias": [
+   "default",
+   "housing",
+   "loan"
+  ],
+  "nominales": {
+   "job": 12,
+   "marital": 3,
+   "education": 4,
+   "contact": 3,
+   "month": 12,
+   "poutcome": 4
+  },
+  "n_entradas": 48,
+  "particiones": [
+   {
+    "nombre": "Entrenamiento",
+    "filas": 31647,
+    "porcentaje": 70.0,
+    "aceptaciones": 3702,
+    "tasa": 11.7
+   },
+   {
+    "nombre": "Validacion",
+    "filas": 6782,
+    "porcentaje": 15.0,
+    "aceptaciones": 794,
+    "tasa": 11.71
+   },
+   {
+    "nombre": "Prueba",
+    "filas": 6782,
+    "porcentaje": 15.0,
+    "aceptaciones": 793,
+    "tasa": 11.69
+   }
+  ],
+  "semilla": 42
+ },
+ "fase3": {
+  "algoritmo": "RandomForestClassifier (bosque aleatorio de clasificacion)",
+  "configuraciones": [
+   {
+    "nombre": "Bosque compacto",
+    "n_estimators": 120,
+    "max_depth": 8,
+    "min_samples_leaf": 30,
+    "cobertura_val": 59.95,
+    "auc_val": 0.7923,
+    "nodos": 16492,
+    "mb": 0.35,
+    "cumple_limite": true,
+    "elegida": false
+   },
+   {
+    "nombre": "Bosque intermedio",
+    "n_estimators": 120,
+    "max_depth": 16,
+    "min_samples_leaf": 20,
+    "cobertura_val": 62.47,
+    "auc_val": 0.7987,
+    "nodos": 74594,
+    "mb": 1.58,
+    "cumple_limite": true,
+    "elegida": true
+   },
+   {
+    "nombre": "Bosque profundo",
+    "n_estimators": 150,
+    "max_depth": 20,
+    "min_samples_leaf": 5,
+    "cobertura_val": 64.11,
+    "auc_val": 0.8038,
+    "nodos": 287648,
+    "mb": 5.81,
+    "cumple_limite": false,
+    "elegida": false
+   }
+  ],
+  "elegida": "Bosque intermedio",
+  "limite_mb": 2.0,
+  "parametros": {
+   "n_estimators": 120,
+   "max_depth": 16,
+   "min_samples_leaf": 20,
+   "random_state": 42
+  },
+  "importancias": [
+   {
+    "variable": "poutcome=success",
+    "importancia": 21.42
+   },
+   {
+    "variable": "age",
+    "importancia": 8.99
+   },
+   {
+    "variable": "pdays",
+    "importancia": 6.72
+   },
+   {
+    "variable": "housing=yes",
+    "importancia": 6.01
+   },
+   {
+    "variable": "day",
+    "importancia": 5.54
+   },
+   {
+    "variable": "balance",
+    "importancia": 5.28
+   },
+   {
+    "variable": "previous",
+    "importancia": 3.68
+   },
+   {
+    "variable": "month=mar",
+    "importancia": 3.34
+   },
+   {
+    "variable": "poutcome=failure",
+    "importancia": 3.04
+   },
+   {
+    "variable": "contact=unknown",
+    "importancia": 2.89
+   },
+   {
+    "variable": "month=oct",
+    "importancia": 2.89
+   },
+   {
+    "variable": "contact=cellular",
+    "importancia": 2.54
+   }
+  ],
+  "umbral": 0.14428,
+  "umbral_medio": 0.077937
+ },
+ "fase4": {
+  "metrica_principal": {
+   "nombre": "Cobertura de aceptaciones con el 20 % de llamadas",
+   "valor": 60.78,
+   "unidad": "%"
+  },
+  "cobertura_azar": 20.0,
+  "mejora_veces": 3.04,
+  "cumple_criterio": true,
+  "auc": 0.7906,
+  "pr_auc": 0.4463,
+  "exactitud": 0.8301,
+  "precision": 0.3637,
+  "sensibilidad": 0.604,
+  "f1": 0.454,
+  "matriz_confusion": {
+   "tn": 5151,
+   "fp": 838,
+   "fn": 314,
+   "tp": 479
+  },
+  "filas_prueba": 6782,
+  "aceptaciones_prueba": 793,
+  "llamadas_presupuesto": 1356,
+  "aceptaciones_capturadas": 482,
+  "precision_lista": 35.55,
+  "tasa_base_prueba": 11.69,
+  "curva_ganancia": [
+   {
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "x": 0.02,
+    "y": 0.1286
+   },
+   {
+    "x": 0.04,
+    "y": 0.2245
+   },
+   {
+    "x": 0.06,
+    "y": 0.2938
+   },
+   {
+    "x": 0.08,
+    "y": 0.3518
+   },
+   {
+    "x": 0.1,
+    "y": 0.4288
+   },
+   {
+    "x": 0.12,
+    "y": 0.4868
+   },
+   {
+    "x": 0.14,
+    "y": 0.5259
+   },
+   {
+    "x": 0.16,
+    "y": 0.5662
+   },
+   {
+    "x": 0.18,
+    "y": 0.5876
+   },
+   {
+    "x": 0.2,
+    "y": 0.6078
+   },
+   {
+    "x": 0.22,
+    "y": 0.6318
+   },
+   {
+    "x": 0.24,
+    "y": 0.6456
+   },
+   {
+    "x": 0.26,
+    "y": 0.6595
+   },
+   {
+    "x": 0.28,
+    "y": 0.681
+   },
+   {
+    "x": 0.3,
+    "y": 0.6948
+   },
+   {
+    "x": 0.32,
+    "y": 0.7074
+   },
+   {
+    "x": 0.34,
+    "y": 0.7175
+   },
+   {
+    "x": 0.36,
+    "y": 0.7352
+   },
+   {
+    "x": 0.38,
+    "y": 0.7478
+   },
+   {
+    "x": 0.4,
+    "y": 0.7629
+   },
+   {
+    "x": 0.42,
+    "y": 0.7718
+   },
+   {
+    "x": 0.44,
+    "y": 0.7907
+   },
+   {
+    "x": 0.46,
+    "y": 0.802
+   },
+   {
+    "x": 0.48,
+    "y": 0.8184
+   },
+   {
+    "x": 0.5,
+    "y": 0.8285
+   },
+   {
+    "x": 0.52,
+    "y": 0.8386
+   },
+   {
+    "x": 0.54,
+    "y": 0.8449
+   },
+   {
+    "x": 0.56,
+    "y": 0.8537
+   },
+   {
+    "x": 0.58,
+    "y": 0.8663
+   },
+   {
+    "x": 0.6,
+    "y": 0.8714
+   },
+   {
+    "x": 0.62,
+    "y": 0.8764
+   },
+   {
+    "x": 0.64,
+    "y": 0.8878
+   },
+   {
+    "x": 0.66,
+    "y": 0.8941
+   },
+   {
+    "x": 0.68,
+    "y": 0.8979
+   },
+   {
+    "x": 0.7,
+    "y": 0.9042
+   },
+   {
+    "x": 0.72,
+    "y": 0.9105
+   },
+   {
+    "x": 0.74,
+    "y": 0.9231
+   },
+   {
+    "x": 0.76,
+    "y": 0.9294
+   },
+   {
+    "x": 0.78,
+    "y": 0.9369
+   },
+   {
+    "x": 0.8,
+    "y": 0.9458
+   },
+   {
+    "x": 0.82,
+    "y": 0.9508
+   },
+   {
+    "x": 0.84,
+    "y": 0.9546
+   },
+   {
+    "x": 0.86,
+    "y": 0.9596
+   },
+   {
+    "x": 0.88,
+    "y": 0.966
+   },
+   {
+    "x": 0.9,
+    "y": 0.9723
+   },
+   {
+    "x": 0.92,
+    "y": 0.9786
+   },
+   {
+    "x": 0.94,
+    "y": 0.9849
+   },
+   {
+    "x": 0.96,
+    "y": 0.9937
+   },
+   {
+    "x": 0.98,
+    "y": 0.9937
+   },
+   {
+    "x": 1.0,
+    "y": 1.0
+   }
+  ],
+  "curva_roc": [
+   {
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "x": 0.0022,
+    "y": 0.0454
+   },
+   {
+    "x": 0.0042,
+    "y": 0.0921
+   },
+   {
+    "x": 0.0065,
+    "y": 0.145
+   },
+   {
+    "x": 0.0094,
+    "y": 0.1828
+   },
+   {
+    "x": 0.0125,
+    "y": 0.2005
+   },
+   {
+    "x": 0.0152,
+    "y": 0.2219
+   },
+   {
+    "x": 0.0174,
+    "y": 0.2421
+   },
+   {
+    "x": 0.0207,
+    "y": 0.2623
+   },
+   {
+    "x": 0.0259,
+    "y": 0.2787
+   },
+   {
+    "x": 0.0307,
+    "y": 0.2976
+   },
+   {
+    "x": 0.0374,
+    "y": 0.3203
+   },
+   {
+    "x": 0.0416,
+    "y": 0.338
+   },
+   {
+    "x": 0.0447,
+    "y": 0.3607
+   },
+   {
+    "x": 0.0498,
+    "y": 0.3846
+   },
+   {
+    "x": 0.0528,
+    "y": 0.4073
+   },
+   {
+    "x": 0.0559,
+    "y": 0.4275
+   },
+   {
+    "x": 0.0606,
+    "y": 0.4414
+   },
+   {
+    "x": 0.0656,
+    "y": 0.4615
+   },
+   {
+    "x": 0.0693,
+    "y": 0.4817
+   },
+   {
+    "x": 0.0755,
+    "y": 0.4968
+   },
+   {
+    "x": 0.0828,
+    "y": 0.5132
+   },
+   {
+    "x": 0.089,
+    "y": 0.5259
+   },
+   {
+    "x": 0.0972,
+    "y": 0.5397
+   },
+   {
+    "x": 0.103,
+    "y": 0.5574
+   },
+   {
+    "x": 0.1105,
+    "y": 0.57
+   },
+   {
+    "x": 0.1247,
+    "y": 0.5851
+   },
+   {
+    "x": 0.1366,
+    "y": 0.599
+   },
+   {
+    "x": 0.1508,
+    "y": 0.6116
+   },
+   {
+    "x": 0.1595,
+    "y": 0.6242
+   },
+   {
+    "x": 0.1723,
+    "y": 0.6393
+   },
+   {
+    "x": 0.1935,
+    "y": 0.652
+   },
+   {
+    "x": 0.2097,
+    "y": 0.6633
+   },
+   {
+    "x": 0.2242,
+    "y": 0.6772
+   },
+   {
+    "x": 0.2438,
+    "y": 0.6898
+   },
+   {
+    "x": 0.2573,
+    "y": 0.7011
+   },
+   {
+    "x": 0.2758,
+    "y": 0.7125
+   },
+   {
+    "x": 0.2965,
+    "y": 0.7264
+   },
+   {
+    "x": 0.3127,
+    "y": 0.7377
+   },
+   {
+    "x": 0.3353,
+    "y": 0.7516
+   },
+   {
+    "x": 0.3545,
+    "y": 0.7629
+   },
+   {
+    "x": 0.3814,
+    "y": 0.7755
+   },
+   {
+    "x": 0.3936,
+    "y": 0.7894
+   },
+   {
+    "x": 0.4176,
+    "y": 0.8033
+   },
+   {
+    "x": 0.4331,
+    "y": 0.8172
+   },
+   {
+    "x": 0.4597,
+    "y": 0.8285
+   },
+   {
+    "x": 0.4906,
+    "y": 0.8398
+   },
+   {
+    "x": 0.5185,
+    "y": 0.8537
+   },
+   {
+    "x": 0.539,
+    "y": 0.8651
+   },
+   {
+    "x": 0.5861,
+    "y": 0.8764
+   },
+   {
+    "x": 0.6081,
+    "y": 0.889
+   },
+   {
+    "x": 0.6537,
+    "y": 0.9004
+   },
+   {
+    "x": 0.6993,
+    "y": 0.9142
+   },
+   {
+    "x": 0.7297,
+    "y": 0.9256
+   },
+   {
+    "x": 0.7624,
+    "y": 0.9395
+   },
+   {
+    "x": 0.8018,
+    "y": 0.9496
+   },
+   {
+    "x": 0.8536,
+    "y": 0.9622
+   },
+   {
+    "x": 0.8965,
+    "y": 0.9735
+   },
+   {
+    "x": 0.9426,
+    "y": 0.9861
+   },
+   {
+    "x": 1.0,
+    "y": 1.0
+   }
+  ]
+ },
+ "fase5": {
+  "modelo_json_mb": 1.58,
+  "n_arboles": 120,
+  "casos": [
+   {
+    "etiqueta": "Prioridad alta",
+    "banda": "alta",
+    "probabilidad": 0.727015939866,
+    "real": "si",
+    "fila_csv": 43892,
+    "fecha": "2010-06-09",
+    "valores": {
+     "age": 36,
+     "balance": 4721,
+     "day": 9,
+     "campaign": 1,
+     "pdays": 92,
+     "previous": 5,
+     "default": "no",
+     "housing": "no",
+     "loan": "no",
+     "job": "services",
+     "marital": "married",
+     "education": "secondary",
+     "contact": "cellular",
+     "month": "jun",
+     "poutcome": "success"
+    }
+   },
+   {
+    "etiqueta": "Prioridad media",
+    "banda": "media",
+    "probabilidad": 0.111123496495,
+    "real": "no",
+    "fila_csv": 32513,
+    "fecha": "2009-04-17",
+    "valores": {
+     "age": 34,
+     "balance": 528,
+     "day": 17,
+     "campaign": 2,
+     "pdays": -1,
+     "previous": 0,
+     "default": "no",
+     "housing": "yes",
+     "loan": "no",
+     "job": "management",
+     "marital": "divorced",
+     "education": "tertiary",
+     "contact": "cellular",
+     "month": "apr",
+     "poutcome": "unknown"
+    }
+   },
+   {
+    "etiqueta": "No llamar",
+    "banda": "baja",
+    "probabilidad": 0.013770847296,
+    "real": "no",
+    "fila_csv": 3971,
+    "fecha": "2008-05-16",
+    "valores": {
+     "age": 45,
+     "balance": 137,
+     "day": 16,
+     "campaign": 19,
+     "pdays": -1,
+     "previous": 0,
+     "default": "no",
+     "housing": "yes",
+     "loan": "yes",
+     "job": "blue-collar",
+     "marital": "married",
+     "education": "primary",
+     "contact": "unknown",
+     "month": "may",
+     "poutcome": "unknown"
+    }
+   }
+  ]
+ },
+ "fase6": {
+  "umbral_reentrenamiento": 50.0,
+  "deriva_observada": {
+   "min": 5.05,
+   "max": 51.6
+  }
+ }
+}
