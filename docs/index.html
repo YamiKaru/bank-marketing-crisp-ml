@@ -398,6 +398,32 @@
       </figcaption>
     </figure>
 
+    <h3 class="subtitulo">El modelo entrenado, por dentro</h3>
+    <p>
+      El modelo no es una fórmula: son 120 árboles de decisión que votan, y la probabilidad que
+      devuelve el formulario de la fase 5 es el promedio de esas 120 respuestas. Abajo está uno de
+      esos árboles tal como quedó tras el entrenamiento, leído del mismo archivo
+      <code>model.json</code> que usa el formulario.
+    </p>
+    <div class="arbol-caja">
+      <div class="arbol-mandos">
+        <label for="sel-arbol">Ver el</label>
+        <select id="sel-arbol"></select>
+        <button type="button" class="boton" id="btn-arbol-azar">Otro al azar</button>
+        <span class="arbol-datos" id="arbol-datos"></span>
+      </div>
+      <div class="arbol-vista" id="arbol-vista">
+        <div class="arbol-fila"><span class="arbol-pregunta">Cargando el modelo…</span></div>
+      </div>
+      <p class="nota" id="arbol-nota"></p>
+      <p class="arbol-descargas">
+        Descargar el modelo entrenado:
+        <a href="model.json" download>model.json</a> (<span id="arbol-mb"></span>, el bosque que lee
+        esta página) ·
+        <a href="https://github.com/YamiKaru/bank-marketing-crisp-ml/blob/main/ml/model.joblib">model.joblib</a>
+        (el objeto de scikit-learn, para recuperarlo desde Python)
+      </p>
+    </div>
     <div class="control-calidad">
       <p class="cc-titulo">Control de calidad · Fase 3</p>
       <p>

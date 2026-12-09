@@ -165,6 +165,7 @@ inicializarNavegacion();
   $("#experimento").hidden = false;
   pintarCasos();
   pintarMedidor();
+  prepararArbol();
 })();
 
 function fallo(mensaje) {
@@ -1008,4 +1009,98 @@ function inicializarNavegacion() {
   window.addEventListener("scroll", alDesplazar, { passive: true });
   window.addEventListener("resize", alDesplazar, { passive: true });
   alDesplazar();
+}
+
+/* =========================================================================
+   El modelo entrenado, por dentro — un arbol del bosque (fase 3)
+   ====================================================================== */
+const PROF_ARBOL = 2;   // niveles de preguntas que se dibujan
+
+/** Las primeras columnas del vector son numericas; el resto valen 0 o 1. */
+function columnaBooleana(col) {
+  return col >= MODELO.numericas.length;
+}
+
+function preguntaNodo(col, corte) {
+  const etq = etiquetaVariable(MODELO.nombres[col]);
+  return columnaBooleana(col) ? `¿${etq}?` : `¿${etq} ≤ ${num(corte, 1)}?`;
+}
+
+function nodosSubarbol(a, raiz) {
+  let n = 0;
+  const pila = [raiz];
+  while (pila.length) {
+    const i = pila.pop();
+    n++;
+    if (a.f[i] !== -1) pila.push(a.l[i], a.r[i]);
+  }
+  return n;
+}
+
+function statsArbol(a) {
+  let hojas = 0;
+  for (const x of a.f) if (x === -1) hojas++;
+  let prof = 0;
+  const pila = [[0, 0]];
+  while (pila.length) {
+    const [i, d] = pila.pop();
+    if (d > prof) prof = d;
+    if (a.f[i] !== -1) pila.push([a.l[i], d + 1], [a.r[i], d + 1]);
+  }
+  return { nodos: a.f.length, hojas, prof };
+}
+
+function ramasArbol(a, i, d, etiqueta, filas) {
+  const sangria = `style="padding-left:${12 + d * 26}px"`;
+  const chip = etiqueta
+    ? `<span class="arbol-etq arbol-etq-${etiqueta === "Sí" ? "si" : "no"}">${etiqueta}</span>`
+    : "";
+  if (a.f[i] === -1) {
+    const p = a.p[i] * 100;
+    const banda = p >= MODELO.umbral * 100 ? "alta" : (p >= MODELO.umbral_medio * 100 ? "media" : "baja");
+    filas.push(`<div class="arbol-fila arbol-hoja" ${sangria}>${chip}` +
+      `<span class="arbol-pct arbol-${banda}">${pct(p, 1)}</span>` +
+      `<span class="arbol-hoja-txt">de probabilidad</span></div>`);
+    return;
+  }
+  if (d > PROF_ARBOL) {
+    filas.push(`<div class="arbol-fila arbol-corte" ${sangria}>${chip}` +
+      `<span>sigue ${num(nodosSubarbol(a, i))} nodos más</span></div>`);
+    return;
+  }
+  filas.push(`<div class="arbol-fila" ${sangria}>${chip}` +
+    `<span class="arbol-pregunta">${preguntaNodo(a.f[i], a.t[i])}</span></div>`);
+  const bool = columnaBooleana(a.f[i]);
+  ramasArbol(a, a.l[i], d + 1, bool ? "No" : "Sí", filas);
+  ramasArbol(a, a.r[i], d + 1, bool ? "Sí" : "No", filas);
+}
+
+function pintarArbol(k) {
+  const a = MODELO.arboles[k];
+  const s = statsArbol(a);
+  $("#arbol-datos").textContent =
+    `${num(s.nodos)} nodos · ${num(s.hojas)} hojas · ${s.prof} niveles de profundidad`;
+  const filas = [];
+  ramasArbol(a, 0, 0, "", filas);
+  $("#arbol-vista").innerHTML = filas.join("");
+}
+
+function prepararArbol() {
+  const sel = $("#sel-arbol");
+  const n = MODELO.arboles.length;
+  sel.innerHTML = MODELO.arboles
+    .map((_, i) => `<option value="${i}">árbol ${i + 1} de ${n}</option>`).join("");
+  sel.addEventListener("change", () => pintarArbol(Number(sel.value)));
+  $("#btn-arbol-azar").addEventListener("click", () => {
+    sel.value = String(Math.floor(Math.random() * n));
+    pintarArbol(Number(sel.value));
+  });
+  const total = MODELO.arboles.reduce((acc, t) => acc + t.f.length, 0);
+  $("#arbol-nota").innerHTML =
+    `Se dibujan los primeros niveles. El bosque completo suma <strong>${num(total)} nodos</strong> ` +
+    `repartidos en ${num(n)} árboles, y por eso el archivo del modelo pesa ` +
+    `${num(INFORME.fase5.modelo_json_mb, 2)}${NBSP}MB. El color de cada hoja es la banda de decisión ` +
+    `que le corresponde en la fase 5: prioridad alta, prioridad media o no llamar.`;
+  $("#arbol-mb").textContent = `${num(INFORME.fase5.modelo_json_mb, 2)}${NBSP}MB`;
+  pintarArbol(0);
 }
